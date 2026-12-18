@@ -18,38 +18,63 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS con darkMode por clase -->
+  <!-- Tailwind CSS con darkMode por clase (config debe ir DESPUÉS del script CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    window.tailwind = {
-      config: {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
-            colors: {
-              brand: {
-                50: '#EEF2FF',
-                100: '#E0E7FF',
-                500: '#6366F1',
-                600: '#4F46E5',
-                700: '#4338CA'
-              }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA'
             }
           }
         }
       }
     };
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    try {
+      if (localStorage.getItem('huchaclara_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        var mtc = document.querySelector('meta[name="theme-color"]');
+        if (mtc) mtc.setAttribute('content', '#0F172A');
+      }
+    } catch (_) {}
+  </script>
 
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
   <style>
-    html, body {
-      overflow-x: hidden;
-      max-width: 100%;
+    html {
+      color-scheme: light;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    input[type="date"], select {
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (max-width: 1023px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -64,6 +89,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .safe-top { padding-top: env(safe-area-inset-top); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   </style>
 </head>
@@ -130,7 +156,7 @@
   <div class="lg:pl-64 min-h-screen flex flex-col">
 
     <!-- Cabecera superior compacta (Móvil y Tablet) -->
-    <header class="sticky top-0 z-30 lg:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <header class="sticky top-0 z-30 lg:hidden safe-top bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
@@ -159,7 +185,7 @@
     </header>
 
     <!-- Área de contenido -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-28 lg:pb-10">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10">
 
       <!-- ==================== VISTA: RESUMEN ==================== -->
       <div id="view-resumen" class="app-view">
@@ -411,16 +437,16 @@
             <div class="space-y-4">
               <!-- Cabecera detalle -->
               <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
+                <div class="flex flex-wrap items-start justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <button type="button" id="btn-grp-back" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold shrink-0">← Volver</button>
                     <div class="min-w-0">
-                      <h3 id="gd-title" class="text-lg font-extrabold truncate"></h3>
+                      <h3 id="gd-title" class="text-base sm:text-lg font-extrabold truncate"></h3>
                       <p id="gd-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="btn-grp-share" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">Compartir</button>
+                    <button type="button" id="btn-grp-share" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">Compartir</button>
                     <button type="button" id="btn-grp-add-tx" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Gasto</button>
                   </div>
                 </div>
@@ -829,7 +855,7 @@
   </div>
 
   <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL (5 COLUMNAS) ==================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-[68px] safe-bottom bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 min-h-[64px] pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5">
     <button type="button" data-nav="resumen" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="movimientos" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="huchas" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
@@ -838,7 +864,7 @@
   </nav>
 
   <!-- FAB Flotante Móvil -->
-  <button type="button" id="btn-fab-mobile" aria-label="Nuevo registro" class="fixed bottom-[82px] right-4 z-40 lg:hidden w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center transition">
+  <button type="button" id="btn-fab-mobile" aria-label="Nuevo registro" class="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-40 lg:hidden w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center transition">
     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
   </button>
 
@@ -847,12 +873,12 @@
   <!-- Modal Movimiento -->
   <div id="modal-tx" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-tx">
-      <div class="w-full sm:max-w-lg max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-tx-title" class="text-base font-extrabold">Nuevo movimiento</h3>
           <button type="button" data-close="modal-tx" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-tx" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <form id="form-tx" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <input type="hidden" id="tx-id" />
           <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
             <button type="button" data-tx-type="gasto" class="tx-type-tab py-2 rounded-lg text-xs font-bold transition">Gasto</button>
@@ -899,12 +925,12 @@
   <!-- Modal Hucha -->
   <div id="modal-goal" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-goal">
-      <div class="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-goal-title" class="text-base font-extrabold">Nueva hucha</h3>
           <button type="button" data-close="modal-goal" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-goal" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <form id="form-goal" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
           <input type="hidden" id="goal-id" />
           <div class="grid grid-cols-4 gap-2">
             <div>
@@ -939,12 +965,12 @@
   <!-- Modal Nuevo Grupo -->
   <div id="modal-group" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-group">
-      <div class="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 class="text-base font-extrabold">Nuevo grupo</h3>
           <button type="button" data-close="modal-group" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-group" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <form id="form-group" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
           <div class="grid grid-cols-4 gap-2">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Emoji</label>
@@ -985,12 +1011,12 @@
   <!-- Modal Gasto Compartido / Reembolso -->
   <div id="modal-grp-tx" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-grp-tx">
-      <div class="w-full sm:max-w-lg max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-gtx-title" class="text-base font-extrabold">Gasto compartido</h3>
           <button type="button" data-close="modal-grp-tx" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-grp-tx" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <form id="form-grp-tx" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <input type="hidden" id="gtx-id" />
           <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
             <button type="button" data-gtx-kind="gasto" class="gtx-kind-tab py-2 rounded-lg text-xs font-bold transition">Gasto</button>
@@ -1062,12 +1088,12 @@
   <!-- Modal Vehículo -->
   <div id="modal-veh" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-veh">
-      <div class="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-veh-title" class="text-base font-extrabold">Nuevo vehículo</h3>
           <button type="button" data-close="modal-veh" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">✕</button>
         </div>
-        <form id="form-veh" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <form id="form-veh" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
           <input type="hidden" id="veh-id" />
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -1107,12 +1133,12 @@
   <!-- Modal Registro Vehículo -->
   <div id="modal-vlog" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-vlog">
-      <div class="w-full sm:max-w-lg max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-vlog-title" class="text-base font-extrabold">Nuevo registro de vehículo</h3>
           <button type="button" data-close="modal-vlog" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">✕</button>
         </div>
-        <form id="form-vlog" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <form id="form-vlog" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <input type="hidden" id="vlog-id" />
           <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
             <button type="button" data-vlog-kind="repostaje" class="vlog-kind-tab py-2 rounded-lg text-[11px] font-bold transition">Repostaje</button>
@@ -1120,16 +1146,16 @@
             <button type="button" data-vlog-kind="servicio" class="vlog-kind-tab py-2 rounded-lg text-[11px] font-bold transition">Servicio</button>
             <button type="button" data-vlog-kind="ingreso" class="vlog-kind-tab py-2 rounded-lg text-[11px] font-bold transition">Ingreso</button>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="col-span-2 sm:col-span-1 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">Vehículo</label>
               <select id="vlog-veh" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"></select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fecha</label>
               <input id="vlog-date" type="date" required class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">Odómetro</label>
               <input id="vlog-odo" type="number" step="1" min="0" inputmode="numeric" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold tabular-nums" />
             </div>
@@ -1197,12 +1223,12 @@
   <!-- Modal Recordatorio -->
   <div id="modal-rem" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-rem">
-      <div class="w-full sm:max-w-md max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 class="text-base font-extrabold">Nuevo recordatorio</h3>
           <button type="button" data-close="modal-rem" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">✕</button>
         </div>
-        <form id="form-rem" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <form id="form-rem" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Vehículo</label>
             <select id="rem-veh" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
@@ -1240,7 +1266,7 @@
   </div>
 
   <!-- Contenedor Toast -->
-  <div id="toast-root" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-root" class="fixed top-[calc(1rem+env(safe-area-inset-top))] right-4 z-[60] flex flex-col gap-2 max-w-xs w-[calc(100%-2rem)] sm:w-full pointer-events-none"></div>
 
   <!-- ==================== LÓGICA PRINCIPAL ==================== -->
   <script type="module">
@@ -1413,26 +1439,41 @@
     }
 
     // --- Toast y Confirmación ---
+    let pendingConfirmResolve = null;
+
     function showToast(msg, tone = 'ok', undoFn = null) {
       const root = document.getElementById('toast-root');
       const el = document.createElement('div');
-      const bg = tone === 'err' ? 'bg-rose-600' : tone === 'warn' ? 'bg-amber-500' : 'bg-slate-900 dark:bg-slate-100 dark:text-slate-900';
-      el.className = `pointer-events-auto ${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 animate-fade-in`;
+      const bg = tone === 'err'
+        ? 'bg-rose-600 text-white'
+        : tone === 'warn'
+          ? 'bg-amber-500 text-white'
+          : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
+      el.className = `pointer-events-auto ${bg} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 animate-fade-in`;
       el.innerHTML = `<span>${esc(msg)}</span>${undoFn ? '<button type="button" class="underline font-extrabold shrink-0">Deshacer</button>' : ''}`;
       if (undoFn) el.querySelector('button').onclick = () => { undoFn(); el.remove(); };
       root.appendChild(el);
       setTimeout(() => el.remove(), undoFn ? 5000 : 2800);
     }
 
+    function resolvePendingConfirm(val = false) {
+      if (!pendingConfirmResolve) return;
+      const fn = pendingConfirmResolve;
+      pendingConfirmResolve = null;
+      document.getElementById('modal-confirm').classList.add('hidden');
+      fn(val);
+    }
+
     function askConfirm(title, msg) {
+      if (pendingConfirmResolve) resolvePendingConfirm(false);
       return new Promise(resolve => {
+        pendingConfirmResolve = resolve;
         const m = document.getElementById('modal-confirm');
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-msg').textContent = msg;
         m.classList.remove('hidden');
-        const done = (v) => { m.classList.add('hidden'); resolve(v); };
-        document.getElementById('confirm-ok').onclick = () => done(true);
-        document.getElementById('confirm-cancel').onclick = () => done(false);
+        document.getElementById('confirm-ok').onclick = () => resolvePendingConfirm(true);
+        document.getElementById('confirm-cancel').onclick = () => resolvePendingConfirm(false);
       });
     }
 
@@ -1840,6 +1881,8 @@
     function applyThemeIcons() {
       const dark = document.documentElement.classList.contains('dark');
       document.querySelectorAll('.theme-icon-slot').forEach(el => { el.innerHTML = dark ? ICONS.sun : ICONS.moon; });
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', dark ? '#0F172A' : '#4F46E5');
     }
     function toggleTheme() {
       const dark = document.documentElement.classList.toggle('dark');
@@ -2747,7 +2790,8 @@
       });
       document.getElementById('gtx-members-split').innerHTML = g.members.map(m => {
         const checked = exp?.splits ? (m in exp.splits) : true;
-        const val = exp?.splits?.[m] ?? (gtxSplitMode === 'partes' ? 1 : '');
+        const rawVal = exp?.splits?.[m];
+        const val = (rawVal !== undefined && rawVal !== '') ? rawVal : (gtxSplitMode === 'partes' ? 1 : '');
         return `
           <div class="flex items-center justify-between gap-2">
             <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
@@ -2851,7 +2895,10 @@
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
     document.querySelectorAll('[data-backdrop]').forEach(el => el.addEventListener('click', (e) => { if (e.target === el) closeModal(el.dataset.backdrop); }));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') document.querySelectorAll('.app-modal').forEach(m => m.classList.add('hidden'));
+      if (e.key === 'Escape') {
+        resolvePendingConfirm(false);
+        document.querySelectorAll('.app-modal').forEach(m => m.classList.add('hidden'));
+      }
     });
 
     const handleContextualFab = () => {
@@ -2878,6 +2925,10 @@
       const id = document.getElementById('tx-id').value;
       const amount = round2(parseDec(document.getElementById('tx-amount').value));
       if (amount <= 0) return showToast('Introduce un importe válido', 'warn');
+      const goalId = txModalType === 'ahorro' ? document.getElementById('tx-goal').value : '';
+      if (txModalType === 'ahorro' && !goalId) {
+        return showToast('Crea primero una hucha en la pestaña Huchas.', 'warn');
+      }
       const obj = touchItem({
         id: id || uid('tx'),
         type: txModalType,
@@ -2885,7 +2936,7 @@
         date: document.getElementById('tx-date').value || todayISO(),
         note: document.getElementById('tx-note').value.trim(),
         categoryId: txModalType === 'ahorro' ? '' : txSelectedCat,
-        goalId: txModalType === 'ahorro' ? document.getElementById('tx-goal').value : '',
+        goalId,
         saveDir: txModalType === 'ahorro' ? txSaveDir : ''
       });
       const idx = state.transactions.findIndex(t => t.id === obj.id);
@@ -2950,8 +3001,23 @@
       closeModal('modal-group');
       saveState('Grupo creado');
     });
-    document.querySelectorAll('.gtx-kind-tab').forEach(b => b.addEventListener('click', () => { gtxKind = b.dataset.gtxKind; renderGtxUI(state.groups.find(g => g.id === activeGroupId)); }));
-    document.querySelectorAll('.gtx-split-btn').forEach(b => b.addEventListener('click', () => { gtxSplitMode = b.dataset.split; renderGtxUI(state.groups.find(g => g.id === activeGroupId)); }));
+    const snapshotGtxDraft = () => {
+      const splits = {};
+      document.querySelectorAll('[data-smem]').forEach(cb => {
+        if (!cb.checked) return;
+        const valInput = document.querySelector(`[data-sval="${cb.dataset.smem}"]`);
+        splits[cb.dataset.smem] = valInput ? valInput.value : '';
+      });
+      return { splits };
+    };
+    document.querySelectorAll('.gtx-kind-tab').forEach(b => b.addEventListener('click', () => {
+      gtxKind = b.dataset.gtxKind;
+      renderGtxUI(state.groups.find(g => g.id === activeGroupId), snapshotGtxDraft());
+    }));
+    document.querySelectorAll('.gtx-split-btn').forEach(b => b.addEventListener('click', () => {
+      gtxSplitMode = b.dataset.split;
+      renderGtxUI(state.groups.find(g => g.id === activeGroupId), snapshotGtxDraft());
+    }));
     document.getElementById('form-grp-tx').addEventListener('submit', (e) => {
       e.preventDefault();
       const g = state.groups.find(x => x.id === activeGroupId); if (!g) return;
@@ -3030,10 +3096,21 @@
       document.getElementById('share-text-area').value = text;
       openModal('modal-grp-share');
     });
-    document.getElementById('btn-copy-share').addEventListener('click', () => {
-      const ta = document.getElementById('share-text-area'); ta.select();
-      document.execCommand('copy');
-      showToast('Resumen copiado');
+    document.getElementById('btn-copy-share').addEventListener('click', async () => {
+      const ta = document.getElementById('share-text-area');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(ta.value);
+        } else {
+          ta.select();
+          document.execCommand('copy');
+        }
+        showToast('Resumen copiado');
+      } catch (_) {
+        ta.select();
+        document.execCommand('copy');
+        showToast('Resumen copiado');
+      }
     });
     document.getElementById('btn-gd-save').addEventListener('click', () => {
       const g = state.groups.find(x => x.id === activeGroupId); if (!g) return;
@@ -3208,6 +3285,7 @@
           saveState('Datos importados');
         }
         catch (err) { showToast('El archivo JSON no es válido', 'err'); }
+        finally { e.target.value = ''; }
       };
       r.readAsText(f);
     });
