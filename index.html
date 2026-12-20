@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HuchaClara — Gastos, Ahorro, Grupos y Vehículos</title>
+  <title>Control de gastos — Gastos, Ahorro, Grupos y Vehículos</title>
   <meta name="theme-color" content="#4F46E5" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="HuchaClara" />
+  <meta name="apple-mobile-web-app-title" content="Control de gastos" />
 
   <!-- Tipografía Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -98,18 +98,9 @@
   <!-- ==================== SIDEBAR ESCRITORIO ==================== -->
   <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-30 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
     <!-- Logo -->
-    <div class="px-5 pt-6 pb-4 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-600/30 shrink-0">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
-          <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
-          <path d="M16 11h.01"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <h1 class="text-base font-extrabold tracking-tight leading-none">HuchaClara</h1>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">Gastos, ahorro y más</p>
-      </div>
+    <div class="px-5 pt-4 pb-4 flex flex-col items-center gap-1">
+      <img src="./logo-casahorro.png" alt="Casahorro, ahorro doméstico" class="w-36 h-32 object-contain shrink-0" />
+      <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Control de gastos</p>
     </div>
 
     <!-- Estado de sincronización -->
@@ -132,7 +123,6 @@
     <nav id="nav-desktop" class="flex-1 px-3 space-y-1 overflow-y-auto">
       <button type="button" data-nav="resumen" class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="movimientos" class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
-      <button type="button" data-nav="huchas" class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="grupos" class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="vehiculos" class="nav-desktop-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="ajustes" class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
@@ -159,13 +149,8 @@
     <header class="sticky top-0 z-30 lg:hidden safe-top bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
-              <path d="M16 11h.01"/>
-            </svg>
-          </div>
-          <span id="mobile-header-title" class="text-base font-extrabold tracking-tight truncate">HuchaClara</span>
+          <img src="./icon-192.png" alt="" class="w-8 h-8 rounded-lg object-contain bg-white shrink-0" />
+          <span id="mobile-header-title" class="text-base font-extrabold tracking-tight truncate">Control de gastos</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-action="sync-now" title="Sincronizar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
@@ -195,7 +180,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="min-w-0">
                 <p id="res-month-label" class="text-xs font-semibold text-indigo-100 uppercase tracking-wider">Resumen del mes</p>
-                <p class="text-xs text-indigo-200 mt-2">Ahorro total acumulado en huchas</p>
+                <p class="text-xs text-indigo-200 mt-2">Ahorro total acumulado</p>
                 <p id="res-hero-savings" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5">0,00 €</p>
                 <p id="res-hero-net" class="text-xs text-indigo-100 mt-2 tabular-nums">Balance neto histórico: 0,00 €</p>
               </div>
@@ -203,12 +188,26 @@
                 <button type="button" data-action="new-tx" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs sm:text-sm font-bold shadow-sm transition">
                   + Añadir movimiento
                 </button>
-                <button type="button" data-nav="huchas" class="px-4 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/20 text-white text-xs sm:text-sm font-semibold transition">
-                  Ver huchas
+                <button type="button" data-action="new-goal" class="px-4 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/20 text-white text-xs sm:text-sm font-semibold transition">
+                  + Nueva meta
                 </button>
               </div>
             </div>
           </div>
+
+          <!-- Metas de ahorro -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold">Metas de ahorro</h2>
+                <p id="huchas-subtitle" class="text-xs text-slate-500 dark:text-slate-400">0,00 € ahorrados · 0 metas activas</p>
+              </div>
+              <button type="button" id="btn-new-goal" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                + Nueva meta
+              </button>
+            </div>
+            <div id="huchas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </section>
 
           <!-- Banner cargar ejemplo (solo si vacío) -->
           <div id="res-empty-banner" class="hidden">
@@ -301,6 +300,13 @@
             </div>
           </div>
 
+          <div class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">Evolución del ahorro acumulado</h3>
+            <div class="relative w-full h-56 sm:h-64">
+              <canvas id="chart-res-savings"></canvas>
+            </div>
+          </div>
+
           <!-- Últimos 5 movimientos -->
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -363,23 +369,6 @@
 
           <!-- Listado agrupado por fecha -->
           <div id="mov-list" class="space-y-4"></div>
-        </div>
-      </div>
-
-      <!-- ==================== VISTA: HUCHAS ==================== -->
-      <div id="view-huchas" class="app-view hidden">
-        <div class="space-y-5 animate-fade-in">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-extrabold tracking-tight">Huchas y Metas</h2>
-              <p id="huchas-subtitle" class="text-xs text-slate-500 dark:text-slate-400">0,00 € ahorrados · 0 metas activas</p>
-            </div>
-            <button type="button" id="btn-new-goal" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-              + Nueva Hucha
-            </button>
-          </div>
-
-          <div id="huchas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </div>
 
@@ -854,11 +843,10 @@
     </main>
   </div>
 
-  <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL (5 COLUMNAS) ==================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 min-h-[64px] pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5">
+  <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 min-h-[64px] pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-4">
     <button type="button" data-nav="resumen" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="movimientos" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
-    <button type="button" data-nav="huchas" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="grupos" class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="vehiculos" class="nav-mobile-btn relative flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
   </nav>
@@ -945,7 +933,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Objetivo (€)</label>
-              <input id="goal-target" type="number" step="10" min="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold tabular-nums" />
+              <input id="goal-target" type="number" step="0.01" min="0.01" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold tabular-nums" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha meta (opc.)</label>
@@ -1352,7 +1340,7 @@
       return {
         transactions: stampItems(raw.transactions, stateTs),
         goals: rawGoals ? stampItems(rawGoals, stateTs) : cloneDefaults(DEFAULT_GOALS),
-        categories: rawCats && rawCats.length ? stampItems(rawCats, stateTs) : cloneDefaults(DEFAULT_CATEGORIES),
+        categories: rawCats ? stampItems(rawCats, stateTs) : cloneDefaults(DEFAULT_CATEGORIES),
         groups,
         vehicles: stampItems(raw.vehicles, stateTs),
         vehicleLogs: stampItems(raw.vehicleLogs, stateTs),
@@ -1632,8 +1620,6 @@
         pendingSync: false,
         updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0)
       });
-      if (!merged.categories.length) merged.categories = cloneDefaults(DEFAULT_CATEGORIES);
-
       const stableStringify = (val) => {
         if (Array.isArray(val)) return '[' + val.map(stableStringify).join(',') + ']';
         if (val && typeof val === 'object') {
@@ -1895,7 +1881,6 @@
     const NAV_ITEMS = [
       { id: 'resumen', label: 'Resumen', short: 'Resumen' },
       { id: 'movimientos', label: 'Movimientos', short: 'Movs' },
-      { id: 'huchas', label: 'Huchas', short: 'Huchas' },
       { id: 'grupos', label: 'Grupos', short: 'Grupos' },
       { id: 'vehiculos', label: 'Vehículos', short: 'Vehículos' },
       { id: 'ajustes', label: 'Ajustes', short: 'Ajustes' }
@@ -1927,8 +1912,8 @@
         const badge = id === 'vehiculos' && alerts > 0 ? `<span class="absolute top-1.5 right-3 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">${alerts}</span>` : '';
         btn.innerHTML = `${ICONS[id]}<span class="text-[10px] font-semibold leading-none truncate max-w-full px-0.5">${item.short}</span>${badge}`;
       });
-      const titles = { resumen: 'HuchaClara', movimientos: 'Movimientos', huchas: 'Huchas', grupos: 'Grupos', vehiculos: 'Vehículos', ajustes: 'Ajustes' };
-      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'HuchaClara';
+      const titles = { resumen: 'Control de gastos', movimientos: 'Movimientos', grupos: 'Grupos', vehiculos: 'Vehículos', ajustes: 'Ajustes' };
+      document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Control de gastos';
     }
 
     function switchView(view) {
@@ -2013,6 +1998,7 @@
       rEl.innerHTML = recent.length ? recent.map(txRowHTML).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No hay movimientos todavía.</p>';
       rEl.querySelectorAll('[data-edit-tx]').forEach(b => b.onclick = () => openTxModal(state.transactions.find(t => t.id === b.dataset.editTx)));
 
+      renderHuchas();
       if (currentView === 'resumen') renderResumenCharts(monthTx);
     }
 
@@ -2051,6 +2037,37 @@
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 12, font: { size: 11 } } } }, scales: { x: { ticks: { color: c.text } }, y: { grid: { color: c.grid }, ticks: { color: c.text } } } }
+      });
+
+      const savingsHistory = months.map(month => round2(state.goals.reduce((total, goal) => {
+        const saved = state.transactions
+          .filter(t => t.type === 'ahorro' && t.goalId === goal.id && (t.date || '').slice(0, 7) <= month)
+          .reduce((sum, t) => sum + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0);
+        return total + Math.max(0, saved);
+      }, 0)));
+      makeChart('resSavings', 'chart-res-savings', {
+        type: 'line',
+        data: {
+          labels: months.map(m => `${m.slice(5)}/${m.slice(2, 4)}`),
+          datasets: [{
+            label: 'Ahorro acumulado',
+            data: savingsHistory,
+            borderColor: '#4F46E5',
+            backgroundColor: 'rgba(79,70,229,0.12)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: c.text }, grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.text } }
+          }
+        }
       });
     }
 
@@ -2640,7 +2657,6 @@
       updateNavUI();
       if (currentView === 'resumen') renderResumen();
       else if (currentView === 'movimientos') renderMovimientos();
-      else if (currentView === 'huchas') renderHuchas();
       else if (currentView === 'grupos') renderGrupos();
       else if (currentView === 'vehiculos') renderVehiculos();
       else if (currentView === 'ajustes') renderAjustes();
@@ -2873,7 +2889,7 @@
     }
     function exportMovsCSV() {
       const rows = ['Fecha;Tipo;Categoría;Concepto;Importe', ...state.transactions.map(t => `${t.date};${t.type};"${getCat(t.categoryId).name}";"${(t.note || '').replace(/"/g, '""')}";${String(t.amount).replace('.', ',')}`)];
-      downloadBlob('\uFEFF' + rows.join('\n'), `huchaclara-movimientos-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      downloadBlob('\uFEFF' + rows.join('\n'), `control-de-gastos-movimientos-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
       showToast('CSV exportado');
     }
 
@@ -2927,7 +2943,7 @@
       if (amount <= 0) return showToast('Introduce un importe válido', 'warn');
       const goalId = txModalType === 'ahorro' ? document.getElementById('tx-goal').value : '';
       if (txModalType === 'ahorro' && !goalId) {
-        return showToast('Crea primero una hucha en la pestaña Huchas.', 'warn');
+        return showToast('Crea primero una meta de ahorro en el resumen.', 'warn');
       }
       const obj = touchItem({
         id: id || uid('tx'),
@@ -2959,6 +2975,7 @@
 
     // Huchas events
     document.getElementById('btn-new-goal').addEventListener('click', () => openGoalModal());
+    document.querySelectorAll('[data-action="new-goal"]').forEach(b => b.addEventListener('click', () => openGoalModal()));
     document.getElementById('form-goal').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('goal-id').value;
@@ -3251,7 +3268,7 @@
     });
     document.getElementById('btn-veh-export-csv').addEventListener('click', () => {
       const rows = ['Fecha;Tipo;Odómetro;Categoría;Importe;Lugar', ...state.vehicleLogs.map(l => `${l.date};${l.kind};${l.odometer || ''};"${l.category || ''}";${String(l.amount).replace('.', ',')};"${l.place || ''}"`)];
-      downloadBlob('\uFEFF' + rows.join('\n'), `huchaclara-vehiculos-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      downloadBlob('\uFEFF' + rows.join('\n'), `control-de-gastos-vehiculos-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
       showToast('CSV de vehículos exportado');
     });
 
@@ -3271,7 +3288,7 @@
       saveState('Categoría añadida');
     });
     document.getElementById('btn-export-json').addEventListener('click', () => {
-      downloadBlob(JSON.stringify(state, null, 2), `huchaclara-copia-${todayISO()}.json`, 'application/json');
+      downloadBlob(JSON.stringify(state, null, 2), `control-de-gastos-copia-${todayISO()}.json`, 'application/json');
       showToast('Copia JSON descargada');
     });
     document.getElementById('input-import-json').addEventListener('change', (e) => {
@@ -3395,7 +3412,7 @@
     const pwaHint = document.getElementById('pwa-install-hint');
 
     if (isStandalone && pwaHint) {
-      pwaHint.textContent = 'Ya estás usando HuchaClara instalada como aplicación con modo sin conexión activo.';
+      pwaHint.textContent = 'Ya estás usando Control de gastos instalada como aplicación con modo sin conexión activo.';
     } else if (isIOS && pwaHint) {
       pwaHint.textContent = 'En iPhone/iPad: abre en Safari, pulsa el botón Compartir (cuadrado con flecha) y elige "Añadir a pantalla de inicio".';
     }

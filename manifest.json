@@ -1,7 +1,7 @@
 {
-  "name": "HuchaClara — Gastos y Ahorro",
-  "short_name": "HuchaClara",
-  "description": "Controla tus gastos, huchas de ahorro, grupos y vehículos con guardado local y sincronización.",
+  "name": "Control de gastos",
+  "short_name": "Control gastos",
+  "description": "Controla tus gastos, ahorros, grupos y vehículos con guardado local y sincronización.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
