@@ -2023,6 +2023,21 @@
       { id: 'cat-extra', name: 'Ingresos extra', emoji: '✨', type: 'ingreso', color: '#14B8A6', updatedAt: 1 }
     ];
 
+    const CATEGORY_PALETTE = [
+      '#F59E0B', '#6366F1', '#EC4899', '#3B82F6', '#EF4444', '#8B5CF6',
+      '#10B981', '#14B8A6', '#F97316', '#06B6D4', '#84CC16', '#E11D48',
+      '#0EA5E9', '#A855F7', '#22C55E', '#D946EF', '#FB7185', '#EAB308',
+      '#2DD4BF', '#64748B'
+    ];
+
+    function pickUniqueCategoryColor(usedSet = null) {
+      const used = usedSet || new Set((state.categories || []).map(c => String(c.color || '').toUpperCase()));
+      const free = CATEGORY_PALETTE.find(col => !used.has(col.toUpperCase()));
+      if (free) return free;
+      const hue = Math.round(((used.size || 1) * 137.508) % 360);
+      return `hsl(${hue}, 72%, 50%)`;
+    }
+
     const DEFAULT_GOALS = [
       { id: 'goal-emergencia', name: 'Fondo de emergencia', emoji: '🛡️', target: 3000, color: '#10B981', deadline: '', updatedAt: 1 },
       { id: 'goal-viaje', name: 'Vacaciones', emoji: '✈️', target: 1500, color: '#4F46E5', deadline: '', updatedAt: 1 }
@@ -2772,7 +2787,15 @@
         byCat[cat.name] = byCat[cat.name] || { val: 0, color: cat.color };
         byCat[cat.name].val += Number(t.amount);
       });
-      const catEntries = Object.entries(byCat);
+      const usedSliceColors = new Set();
+      const catEntries = Object.entries(byCat).map(([name, info]) => {
+        let col = String(info.color || '').trim();
+        if (!col || usedSliceColors.has(col.toUpperCase())) {
+          col = pickUniqueCategoryColor(usedSliceColors);
+        }
+        usedSliceColors.add(col.toUpperCase());
+        return [name, { val: info.val, color: col }];
+      });
       makeChart('resCat', 'chart-res-categories', {
         type: 'doughnut',
         data: {
@@ -3392,6 +3415,7 @@
       const box = document.getElementById('settings-cats-list');
       box.innerHTML = state.categories.map(c => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${esc(c.color || '#64748B')}"></span>
           ${esc(c.emoji)} ${esc(c.name)} <span class="text-[10px] text-slate-400">(${c.type})</span>
           <button type="button" data-del-cat="${c.id}" class="text-slate-400 hover:text-rose-500">×</button>
         </span>`).join('');
@@ -4045,7 +4069,7 @@
     document.getElementById('btn-add-cat').addEventListener('click', () => {
       const name = document.getElementById('new-cat-name').value.trim();
       if (!name) return;
-      state.categories.push(touchItem({ id: uid('cat'), name, emoji: document.getElementById('new-cat-emoji').value.trim() || '📌', type: document.getElementById('new-cat-type').value, color: '#6366F1' }));
+      state.categories.push(touchItem({ id: uid('cat'), name, emoji: document.getElementById('new-cat-emoji').value.trim() || '📌', type: document.getElementById('new-cat-type').value, color: pickUniqueCategoryColor() }));
       document.getElementById('new-cat-name').value = '';
       saveState('Categoría añadida');
     });
@@ -4734,7 +4758,7 @@
         name,
         emoji: document.getElementById('eci-p-newcat-emoji').value.trim() || '🛍️',
         type: 'gasto',
-        color: '#10B981'
+        color: pickUniqueCategoryColor()
       });
       state.categories.push(cat);
       eciSelectedCat = cat.id;
@@ -4755,7 +4779,7 @@
         name,
         emoji: document.getElementById('eci-pl-newcat-emoji').value.trim() || '🛋️',
         type: 'gasto',
-        color: '#4F46E5'
+        color: pickUniqueCategoryColor()
       });
       state.categories.push(cat);
       document.getElementById('eci-pl-newcat-name').value = '';
