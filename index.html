@@ -541,10 +541,10 @@
           <div class="rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="min-w-0">
-                <p id="eci-month-label" class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Saldo rotativo del mes</p>
-                <p class="text-xs text-emerald-200 mt-2">Disponible este mes</p>
+                <p id="eci-month-label" class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Plazo actual</p>
+                <p class="text-xs text-emerald-200 mt-2">Disponible en el plazo actual</p>
                 <p id="eci-hero-available" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5">0,00 €</p>
-                <p id="eci-hero-sub" class="text-xs text-emerald-100 mt-1.5 tabular-nums">Límite rotativo: 1.000,00 €</p>
+                <p id="eci-hero-sub" class="text-xs text-emerald-100 mt-1.5 tabular-nums">Límite rotativo: 657,00 €</p>
               </div>
               <button type="button" id="btn-eci-edit-limit"
                 class="self-start shrink-0 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition">
@@ -554,7 +554,7 @@
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-[11px] font-semibold text-emerald-100">
-                <span id="eci-prog-label">Consumido este mes: 0,00 €</span>
+                <span id="eci-prog-label">Consumido en el plazo: 0,00 €</span>
                 <span id="eci-prog-pct" class="tabular-nums">0%</span>
               </div>
               <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden">
@@ -564,11 +564,11 @@
 
             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center sm:text-left">
               <div>
-                <p class="text-[10px] text-emerald-200">Compras del mes</p>
+                <p class="text-[10px] text-emerald-200">Compras del plazo</p>
                 <p id="eci-kpi-daily" class="text-sm sm:text-base font-extrabold tabular-nums">0,00 €</p>
               </div>
               <div>
-                <p class="text-[10px] text-emerald-200">Cuotas este mes</p>
+                <p class="text-[10px] text-emerald-200">Cuotas del plazo</p>
                 <p id="eci-kpi-installments" class="text-sm sm:text-base font-extrabold tabular-nums">0,00 €</p>
               </div>
               <div>
@@ -576,6 +576,31 @@
                 <p id="eci-kpi-future" class="text-sm sm:text-base font-extrabold tabular-nums">0,00 €</p>
               </div>
             </div>
+          </div>
+
+          <!-- Dos etiquetas lado a lado: Recibo plazo cerrado vs Plazo actual -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btn-eci-card-prev"
+              class="text-left min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 p-3.5 sm:p-4 shadow-sm transition space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 truncate">Recibo cerrado</span>
+                <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Anterior</span>
+              </div>
+              <p id="eci-prev-total" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums truncate">0,00 €</p>
+              <p id="eci-prev-range" class="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">11 — 10</p>
+              <p id="eci-prev-detail" class="text-[10px] text-slate-400 dark:text-slate-500 truncate">Compras: 0 € · Plazos: 0 €</p>
+            </button>
+
+            <button type="button" id="btn-eci-card-cur"
+              class="text-left min-w-0 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 p-3.5 sm:p-4 shadow-sm transition space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 truncate">Plazo actual</span>
+                <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-600 text-white">En curso</span>
+              </div>
+              <p id="eci-cur-total" class="text-lg sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums truncate">0,00 €</p>
+              <p id="eci-cur-range" class="text-[10px] sm:text-[11px] font-semibold text-emerald-700/80 dark:text-emerald-300/80 truncate">11 — 10</p>
+              <p id="eci-cur-detail" class="text-[10px] text-emerald-700/70 dark:text-emerald-400/70 truncate">Compras: 0 € · Plazos: 0 €</p>
+            </button>
           </div>
 
           <!-- Bandeja de compras capturadas pendientes de confirmar -->
@@ -1929,7 +1954,7 @@
         <form id="form-eci-limit" class="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Límite mensual disponible (€)</label>
-            <input id="eci-limit-input" type="number" step="10" min="0" inputmode="decimal" required
+            <input id="eci-limit-input" type="number" step="0.01" min="0" inputmode="decimal" required
               class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl font-extrabold text-center tabular-nums" />
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Guardar límite</button>
@@ -2016,7 +2041,7 @@
       eciPurchases: [],
       eciPending: [],
       eciPlans: [],
-      settings: { currency: 'EUR', monthlyBudget: 1500, monthlySavingGoal: 300, eciLimit: 1000 },
+      settings: { currency: 'EUR', monthlyBudget: 1500, monthlySavingGoal: 300, eciLimit: 657 },
       deleted: {},
       settingsUpdatedAt: 0,
       wipedAt: 0,
@@ -4270,27 +4295,59 @@
       return changed;
     }
 
-    function getEciMonthInstallmentsTotal(mk) {
+    function getEciCycleBounds(startYM) {
+      const endYM = addMonthsYM(startYM, 1);
+      return {
+        key: startYM,
+        startYM,
+        endYM,
+        startDate: `${startYM}-11`,
+        endDate: `${endYM}-10`
+      };
+    }
+
+    function getEciCycleForDate(isoDate = todayISO()) {
+      const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || '')) ? String(isoDate) : todayISO();
+      const ym = clean.slice(0, 7);
+      const day = Number(clean.slice(8, 10)) || 1;
+      const startYM = day >= 11 ? ym : addMonthsYM(ym, -1);
+      return getEciCycleBounds(startYM);
+    }
+
+    function fmtEciCycleLabel(startYM) {
+      const b = getEciCycleBounds(startYM);
+      const fmtShort = (iso) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
+      return `${fmtShort(b.startDate)} – ${fmtShort(b.endDate)}`;
+    }
+
+    function getEciInstallmentsInRange(startDate, endDate) {
       let total = 0;
       (state.eciPlans || []).forEach(plan => {
         if (!plan) return;
         const amounts = getPlanInstallmentAmounts(plan);
-        const startYM = plan.startMonth || mk;
+        const startYM = plan.startMonth || startDate.slice(0, 7);
         amounts.forEach((amt, idx) => {
-          if (addMonthsYM(startYM, idx) === mk) total += amt;
+          const ym = addMonthsYM(startYM, idx);
+          const day = String(clampDayInMonth(ym, plan.chargeDay || 1)).padStart(2, '0');
+          const txDate = `${ym}-${day}`;
+          if (txDate >= startDate && txDate <= endDate) total += amt;
         });
       });
       return round2(total);
     }
 
-    function getEciFutureInstallmentsDebt(curMK = monthKey()) {
+    function getEciFutureInstallmentsDebt(afterDate = todayISO()) {
+      const curCycle = getEciCycleForDate(afterDate);
       let debt = 0;
       (state.eciPlans || []).forEach(plan => {
         if (!plan) return;
         const amounts = getPlanInstallmentAmounts(plan);
-        const startYM = plan.startMonth || curMK;
+        const startYM = plan.startMonth || curCycle.startYM;
         amounts.forEach((amt, idx) => {
-          if (addMonthsYM(startYM, idx) > curMK) debt += amt;
+          const ym = addMonthsYM(startYM, idx);
+          const day = String(clampDayInMonth(ym, plan.chargeDay || 1)).padStart(2, '0');
+          const txDate = `${ym}-${day}`;
+          if (txDate > curCycle.endDate) debt += amt;
         });
       });
       return round2(debt);
@@ -4351,28 +4408,49 @@
 
     function renderEci() {
       const mk = monthKey();
-      const limit = Number(state.settings.eciLimit ?? 1000) || 0;
-      const monthPurchases = (state.eciPurchases || []).filter(p => (p.date || '').startsWith(mk));
-      const dailyTotal = round2(monthPurchases.reduce((s, p) => s + Number(p.amount), 0));
-      const instTotal = getEciMonthInstallmentsTotal(mk);
-      const consumed = round2(dailyTotal + instTotal);
-      const available = round2(limit - consumed);
-      const futureDebt = getEciFutureInstallmentsDebt(mk);
-      const pct = limit > 0 ? Math.min(100, Math.round((consumed / limit) * 100)) : 0;
+      const curCycle = getEciCycleForDate(todayISO());
+      const prevCycle = getEciCycleBounds(addMonthsYM(curCycle.startYM, -1));
+      const limit = Number(state.settings.eciLimit ?? 657) || 0;
 
-      document.getElementById('eci-month-label').textContent = `Saldo rotativo · ${fmtMonth(mk)}`;
+      const curPurchases = (state.eciPurchases || []).filter(p => (p.date || '') >= curCycle.startDate && (p.date || '') <= curCycle.endDate);
+      const curDaily = round2(curPurchases.reduce((s, p) => s + Number(p.amount), 0));
+      const curInst = getEciInstallmentsInRange(curCycle.startDate, curCycle.endDate);
+      const curTotal = round2(curDaily + curInst);
+
+      const prevPurchases = (state.eciPurchases || []).filter(p => (p.date || '') >= prevCycle.startDate && (p.date || '') <= prevCycle.endDate);
+      const prevDaily = round2(prevPurchases.reduce((s, p) => s + Number(p.amount), 0));
+      const prevInst = getEciInstallmentsInRange(prevCycle.startDate, prevCycle.endDate);
+      const prevTotal = round2(prevDaily + prevInst);
+
+      const available = round2(limit - curTotal);
+      const futureDebt = getEciFutureInstallmentsDebt(todayISO());
+      const pct = limit > 0 ? Math.min(100, Math.round((curTotal / limit) * 100)) : 0;
+
+      const curRangeText = fmtEciCycleLabel(curCycle.startYM);
+      const prevRangeText = fmtEciCycleLabel(prevCycle.startYM);
+
+      document.getElementById('eci-month-label').textContent = `Plazo actual · ${curRangeText}`;
       const availEl = document.getElementById('eci-hero-available');
       availEl.textContent = fmtMoney(available);
       availEl.className = `text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5 ${available < 0 ? 'text-rose-200' : 'text-white'}`;
       document.getElementById('eci-hero-sub').textContent = `Límite rotativo: ${fmtMoney(limit)}`;
-      document.getElementById('eci-prog-label').textContent = `Consumido este mes: ${fmtMoney(consumed)}`;
+      document.getElementById('eci-prog-label').textContent = `Consumido en el plazo: ${fmtMoney(curTotal)}`;
       document.getElementById('eci-prog-pct').textContent = `${pct}%`;
       const bar = document.getElementById('eci-prog-bar');
       bar.style.width = `${pct}%`;
       bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-400' : pct >= 80 ? 'bg-amber-300' : 'bg-white'}`;
-      document.getElementById('eci-kpi-daily').textContent = fmtMoney(dailyTotal);
-      document.getElementById('eci-kpi-installments').textContent = fmtMoney(instTotal);
+      document.getElementById('eci-kpi-daily').textContent = fmtMoney(curDaily);
+      document.getElementById('eci-kpi-installments').textContent = fmtMoney(curInst);
       document.getElementById('eci-kpi-future').textContent = fmtMoney(futureDebt);
+
+      // Dos etiquetas lado a lado: Recibo cerrado anterior y Plazo actual
+      document.getElementById('eci-prev-total').textContent = fmtMoney(prevTotal);
+      document.getElementById('eci-prev-range').textContent = prevRangeText;
+      document.getElementById('eci-prev-detail').textContent = `Compras: ${fmtMoney(prevDaily)} · Plazos: ${fmtMoney(prevInst)}`;
+
+      document.getElementById('eci-cur-total').textContent = fmtMoney(curTotal);
+      document.getElementById('eci-cur-range').textContent = curRangeText;
+      document.getElementById('eci-cur-detail').textContent = `Compras: ${fmtMoney(curDaily)} · Plazos: ${fmtMoney(curInst)}`;
 
       // Pendientes de confirmar
       const pendWrap = document.getElementById('eci-pending-wrap');
@@ -4416,18 +4494,30 @@
       });
       ['compras', 'plazos', 'captura'].forEach(t => document.getElementById(`eci-panel-${t}`).classList.toggle('hidden', t !== activeEciTab));
 
-      // Panel compras diarias
+      // Panel compras diarias filtrado por plazo (día 11 -> día 10)
       const mSel = document.getElementById('eci-month-filter');
-      const months = [...new Set([mk, ...(state.eciPurchases || []).map(p => (p.date || '').slice(0, 7)).filter(Boolean)])].sort().reverse();
-      const prevM = mSel.value || mk;
-      mSel.innerHTML = `<option value="todos">Todos los meses</option>` + months.map(m => `<option value="${m}">${fmtMonth(m)}</option>`).join('');
-      if (months.includes(prevM) || prevM === 'todos') mSel.value = prevM;
-      const fm = mSel.value;
+      const cycleKeys = [...new Set([
+        curCycle.key,
+        prevCycle.key,
+        ...(state.eciPurchases || []).map(p => getEciCycleForDate(p.date).key)
+      ])].sort().reverse();
+      const prevSel = mSel.value || curCycle.key;
+      mSel.innerHTML = `<option value="todos">Todos los plazos</option>` + cycleKeys.map(k => {
+        const suffix = k === curCycle.key ? ' (Actual)' : (k === prevCycle.key ? ' (Cerrado)' : '');
+        return `<option value="${k}">${fmtEciCycleLabel(k)}${suffix}</option>`;
+      }).join('');
+      if (cycleKeys.includes(prevSel) || prevSel === 'todos') mSel.value = prevSel;
+      else mSel.value = curCycle.key;
+      const fc = mSel.value;
       const filteredPurchases = [...(state.eciPurchases || [])]
-        .filter(p => fm === 'todos' || (p.date || '').startsWith(fm))
+        .filter(p => {
+          if (fc === 'todos') return true;
+          const b = getEciCycleBounds(fc);
+          return (p.date || '') >= b.startDate && (p.date || '') <= b.endDate;
+        })
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const sumP = round2(filteredPurchases.reduce((s, p) => s + Number(p.amount), 0));
-      document.getElementById('eci-compras-sum').textContent = `Total: ${fmtMoney(sumP)}`;
+      document.getElementById('eci-compras-sum').textContent = `Total compras: ${fmtMoney(sumP)}`;
       const pListEl = document.getElementById('eci-purchases-list');
       pListEl.innerHTML = filteredPurchases.length ? filteredPurchases.map(p => {
         const cat = getCat(p.categoryId);
@@ -4605,8 +4695,23 @@
     document.getElementById('btn-eci-new-purchase').addEventListener('click', () => openEciConfirmModal());
     document.getElementById('btn-eci-new-plan').addEventListener('click', () => openEciPlanModal());
     document.getElementById('btn-eci-edit-limit').addEventListener('click', () => {
-      document.getElementById('eci-limit-input').value = Number(state.settings.eciLimit ?? 1000);
+      document.getElementById('eci-limit-input').value = Number(state.settings.eciLimit ?? 657);
       openModal('modal-eci-limit');
+    });
+    document.getElementById('btn-eci-card-prev').addEventListener('click', () => {
+      const curCycle = getEciCycleForDate(todayISO());
+      const prevCycle = getEciCycleBounds(addMonthsYM(curCycle.startYM, -1));
+      activeEciTab = 'compras';
+      renderEci();
+      document.getElementById('eci-month-filter').value = prevCycle.key;
+      renderEci();
+    });
+    document.getElementById('btn-eci-card-cur').addEventListener('click', () => {
+      const curCycle = getEciCycleForDate(todayISO());
+      activeEciTab = 'compras';
+      renderEci();
+      document.getElementById('eci-month-filter').value = curCycle.key;
+      renderEci();
     });
     document.getElementById('form-eci-limit').addEventListener('submit', (e) => {
       e.preventDefault();
