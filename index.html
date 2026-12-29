@@ -180,6 +180,8 @@
         class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="eci"
         class="nav-desktop-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
+      <button type="button" data-nav="banco"
+        class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="grupos"
         class="nav-desktop-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition"></button>
       <button type="button" data-nav="vehiculos"
@@ -677,6 +679,78 @@
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VISTA: BANCO Y FIJOS ==================== -->
+      <div id="view-banco" class="app-view hidden">
+        <div class="space-y-5 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Banco y Gastos Fijos</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Recibos recurrentes (hipoteca, luz, agua, gas...) y préstamos con fecha de fin</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-bank-new-fixed"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold transition">
+                + Gasto fijo
+              </button>
+              <button type="button" id="btn-bank-new-loan"
+                class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                + Préstamo
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Resumen Banco -->
+          <div class="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-800 to-indigo-900 text-white p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Carga fija mensual</p>
+              <p id="bank-hero-total" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-1">0,00 €</p>
+              <p class="text-xs text-slate-300 mt-1">Se añade automáticamente a tus gastos del mes en Movimientos.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center sm:text-left">
+              <div>
+                <p class="text-[10px] text-slate-300">Recurrentes / mes</p>
+                <p id="bank-kpi-fixed" class="text-sm sm:text-base font-extrabold tabular-nums">0,00 €</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-300">Préstamos / mes</p>
+                <p id="bank-kpi-loans" class="text-sm sm:text-base font-extrabold tabular-nums">0,00 €</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-300">Deuda pendiente</p>
+                <p id="bank-kpi-debt" class="text-sm sm:text-base font-extrabold tabular-nums">0,00 €</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-pestañas Banco -->
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
+            <button type="button" data-bank-tab="fijos" class="bank-tab-btn py-2 rounded-lg text-xs font-bold transition">Gastos recurrentes</button>
+            <button type="button" data-bank-tab="prestamos" class="bank-tab-btn py-2 rounded-lg text-xs font-bold transition">Préstamos</button>
+          </div>
+
+          <!-- Panel Gastos recurrentes -->
+          <div id="bank-panel-fijos" class="space-y-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-bfix-quick="Hipoteca|🏠" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🏠 + Hipoteca</button>
+              <button type="button" data-bfix-quick="Luz|💡" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">💡 + Luz</button>
+              <button type="button" data-bfix-quick="Agua|💧" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">💧 + Agua</button>
+              <button type="button" data-bfix-quick="Gas|🔥" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🔥 + Gas</button>
+              <button type="button" data-bfix-quick="Comunidad|🏢" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🏢 + Comunidad</button>
+              <button type="button" data-bfix-quick="Internet|📶" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">📶 + Internet</button>
+            </div>
+            <div id="bank-fixed-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Panel Préstamos -->
+          <div id="bank-panel-prestamos" class="hidden space-y-3">
+            <div class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
+              Las cuotas mensuales de tus préstamos activos se cargan <strong>automáticamente</strong> en tus gastos del mes hasta llegar a su fecha de finalización.
+            </div>
+            <div id="bank-loans-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
         </div>
       </div>
@@ -1303,13 +1377,15 @@
 
   <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL ==================== -->
   <nav
-    class="lg:hidden fixed bottom-0 inset-x-0 z-40 min-h-[64px] pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5">
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 min-h-[64px] pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-6">
     <button type="button" data-nav="resumen"
       class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="movimientos"
       class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="eci"
       class="nav-mobile-btn relative flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
+    <button type="button" data-nav="banco"
+      class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="grupos"
       class="nav-mobile-btn flex flex-col items-center justify-center gap-0.5 min-w-0 transition"></button>
     <button type="button" data-nav="vehiculos"
@@ -1963,6 +2039,128 @@
     </div>
   </div>
 
+  <!-- Modal Gasto Bancario Recurrente -->
+  <div id="modal-bank-fixed" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-bank-fixed">
+      <div class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <h3 id="modal-bfix-title" class="text-base font-extrabold">Nuevo gasto bancario fijo</h3>
+          <button type="button" data-close="modal-bank-fixed" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+        </div>
+        <form id="form-bank-fixed" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
+          <input type="hidden" id="bfix-id" />
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Emoji</label>
+              <input id="bfix-emoji" type="text" value="🏠" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-lg" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Concepto</label>
+              <input id="bfix-name" type="text" required placeholder="Ej. Hipoteca, Luz, Agua..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Importe mensual (€)</label>
+              <input id="bfix-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="0,00"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Día de cargo</label>
+              <input id="bfix-day" type="number" min="1" max="28" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Mes de inicio</label>
+              <input id="bfix-start" type="month" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Categoría</label>
+              <select id="bfix-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
+            <input id="bfix-active" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>Activo (cargar automáticamente cada mes en Movimientos)</span>
+          </label>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="btn-bfix-del" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold">Guardar gasto fijo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Préstamo Bancario -->
+  <div id="modal-bank-loan" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-bank-loan">
+      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <h3 id="modal-bloan-title" class="text-base font-extrabold">Nuevo préstamo</h3>
+          <button type="button" data-close="modal-bank-loan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+        </div>
+        <form id="form-bank-loan" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
+          <input type="hidden" id="bloan-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nombre del préstamo</label>
+              <input id="bloan-name" type="text" required placeholder="Ej. Préstamo coche, Reforma..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Entidad (opcional)</label>
+              <input id="bloan-entity" type="text" placeholder="Ej. Caixa, BBVA..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Cuota mensual (€)</label>
+              <input id="bloan-monthly" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="250,00"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Cuantía total (€ opc.)</label>
+              <input id="bloan-total" type="number" step="0.01" min="0" inputmode="decimal" placeholder="12.000,00"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha de inicio</label>
+              <input id="bloan-start" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha de finalización</label>
+              <input id="bloan-end" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Día de cargo</label>
+              <input id="bloan-day" type="number" min="1" max="28" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Categoría</label>
+              <select id="bloan-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+            </div>
+          </div>
+          <div id="bloan-preview" class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+            Introduce cuota y fechas para calcular el pendiente restante.
+          </div>
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
+            <input id="bloan-autocharge" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>Cargar cuotas automáticamente en Gastos del mes hasta finalizar</span>
+          </label>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="btn-bloan-del" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Guardar préstamo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Confirmación -->
   <div id="modal-confirm" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-center justify-center p-4">
@@ -1991,6 +2189,7 @@
       resumen: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
       movimientos: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
       eci: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+      banco: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>',
       huchas: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M16 11h.01"/></svg>',
       grupos: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
       vehiculos: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
@@ -2056,6 +2255,8 @@
       eciPurchases: [],
       eciPending: [],
       eciPlans: [],
+      bankFixed: [],
+      bankLoans: [],
       settings: { currency: 'EUR', monthlyBudget: 1500, monthlySavingGoal: 300, eciLimit: 657 },
       deleted: {},
       settingsUpdatedAt: 0,
@@ -2095,6 +2296,8 @@
         eciPurchases: stampItems(raw.eciPurchases, stateTs),
         eciPending: stampItems(raw.eciPending, stateTs),
         eciPlans: stampItems(raw.eciPlans, stateTs),
+        bankFixed: stampItems(raw.bankFixed, stateTs),
+        bankLoans: stampItems(raw.bankLoans, stateTs),
         settings: { ...base.settings, ...(raw.settings || {}) },
         deleted: raw.deleted && typeof raw.deleted === 'object' ? { ...raw.deleted } : {},
         settingsUpdatedAt: Number(raw.settingsUpdatedAt) || (raw.settings ? stateTs : 0),
@@ -2123,6 +2326,7 @@
     let activeEciTab = 'compras';
     let eciSelectedCat = DEFAULT_CATEGORIES[0].id;
     let pendingPlanFromCaptureId = '';
+    let activeBankTab = 'fijos';
     let activeGroupFilter = 'todos';
     let activeGroupId = null;
     let activeGroupTab = 'gastos';
@@ -2366,6 +2570,8 @@
         eciPurchases: mergeCollection(local.eciPurchases, remote.eciPurchases, mergedDeleted, wipedAt),
         eciPending: mergeCollection(local.eciPending, remote.eciPending, mergedDeleted, wipedAt),
         eciPlans: mergeCollection(local.eciPlans, remote.eciPlans, mergedDeleted, wipedAt),
+        bankFixed: mergeCollection(local.bankFixed, remote.bankFixed, mergedDeleted, wipedAt),
+        bankLoans: mergeCollection(local.bankLoans, remote.bankLoans, mergedDeleted, wipedAt),
         settings: (remote.settingsUpdatedAt || 0) > (local.settingsUpdatedAt || 0)
           ? { ...remote.settings }
           : { ...local.settings },
@@ -2395,6 +2601,8 @@
         eciPurchases: byIdSort(s.eciPurchases),
         eciPending: byIdSort(s.eciPending),
         eciPlans: byIdSort(s.eciPlans),
+        bankFixed: byIdSort(s.bankFixed),
+        bankLoans: byIdSort(s.bankLoans),
         settings: s.settings,
         settingsUpdatedAt: s.settingsUpdatedAt,
         deleted: s.deleted || {},
@@ -2482,6 +2690,7 @@
 
     function saveState(toastMsg = '') {
       ensureEciInstallmentTransactions();
+      ensureBankTransactions();
       state.updatedAt = Date.now();
       state.pendingSync = !!fbUser;
       persistLocal();
@@ -2513,7 +2722,7 @@
         if (snap.exists()) {
           const { merged, needsLocalUpdate, needsRemotePush } = mergeStates(state, snap.data());
           state = merged;
-          const instChanged = ensureEciInstallmentTransactions();
+          const instChanged = ensureEciInstallmentTransactions() || ensureBankTransactions();
           if (needsRemotePush || state.pendingSync || instChanged) {
             await setDoc(ref, cleanForFirestore({ ...state, pendingSync: false }));
           }
@@ -2523,6 +2732,7 @@
           if (needsLocalUpdate || instChanged) renderAll();
         } else {
           ensureEciInstallmentTransactions();
+          ensureBankTransactions();
           await setDoc(ref, cleanForFirestore({ ...state, pendingSync: false }));
           state.pendingSync = false;
           state.lastSyncedAt = Date.now();
@@ -2558,6 +2768,7 @@
           if (needsLocalUpdate) {
             state = merged;
             ensureEciInstallmentTransactions();
+            ensureBankTransactions();
             state.lastSyncedAt = Date.now();
             persistLocal();
             renderAll();
@@ -2645,8 +2856,9 @@
       { id: 'resumen', label: 'Resumen', short: 'Resumen' },
       { id: 'movimientos', label: 'Movimientos', short: 'Movs' },
       { id: 'eci', label: 'Tarjeta ECI', short: 'ECI' },
+      { id: 'banco', label: 'Banco y Fijos', short: 'Banco' },
       { id: 'grupos', label: 'Grupos', short: 'Grupos' },
-      { id: 'vehiculos', label: 'Vehículos', short: 'Vehículos' },
+      { id: 'vehiculos', label: 'Vehículos', short: 'Coches' },
       { id: 'ajustes', label: 'Ajustes', short: 'Ajustes' }
     ];
 
@@ -2679,7 +2891,7 @@
         const badge = badgeCount > 0 ? `<span class="absolute top-1.5 right-2.5 w-4 h-4 rounded-full ${badgeColor} text-white text-[9px] font-extrabold flex items-center justify-center">${badgeCount}</span>` : '';
         btn.innerHTML = `${ICONS[id]}<span class="text-[10px] font-semibold leading-none truncate max-w-full px-0.5">${item.short}</span>${badge}`;
       });
-      const titles = { resumen: 'Control de gastos', movimientos: 'Movimientos', eci: 'Tarjeta ECI', grupos: 'Grupos', vehiculos: 'Vehículos', ajustes: 'Ajustes' };
+      const titles = { resumen: 'Control de gastos', movimientos: 'Movimientos', eci: 'Tarjeta ECI', banco: 'Banco y Fijos', grupos: 'Grupos', vehiculos: 'Vehículos', ajustes: 'Ajustes' };
       document.getElementById('mobile-header-title').textContent = titles[currentView] || 'Control de gastos';
     }
 
@@ -3442,6 +3654,7 @@
       if (currentView === 'resumen') renderResumen();
       else if (currentView === 'movimientos') renderMovimientos();
       else if (currentView === 'eci') renderEci();
+      else if (currentView === 'banco') renderBanco();
       else if (currentView === 'grupos') renderGrupos();
       else if (currentView === 'vehiculos') renderVehiculos();
       else if (currentView === 'ajustes') renderAjustes();
@@ -3704,6 +3917,7 @@
 
     const handleContextualFab = () => {
       if (currentView === 'eci') openEciConfirmModal();
+      else if (currentView === 'banco') (activeBankTab === 'prestamos' ? openBankLoanModal() : openBankFixedModal());
       else if (currentView === 'grupos' && activeGroupId) openGroupTxModal();
       else if (currentView === 'vehiculos') openVlogModal();
       else openTxModal();
@@ -4962,9 +5176,358 @@
       }
     });
 
+    // ==================== BANCO: GASTOS RECURRENTES Y PRÉSTAMOS ====================
+    function monthDiffInclusive(startYM, endYM) {
+      if (!startYM || !endYM || endYM < startYM) return 0;
+      const [sy, sm] = startYM.split('-').map(Number);
+      const [ey, em] = endYM.split('-').map(Number);
+      return (ey - sy) * 12 + (em - sm) + 1;
+    }
+
+    function ensureBankTransactions() {
+      let changed = false;
+      const curYM = monthKey();
+      const validIds = new Set();
+
+      // 1. Gastos bancarios recurrentes
+      (state.bankFixed || []).forEach(fix => {
+        if (!fix || !fix.id || fix.active === false) return;
+        const startYM = fix.startMonth || curYM;
+        const baseTs = Number(fix.updatedAt) || 1;
+        let ym = startYM;
+        let idx = 0;
+        while (ym <= curYM && idx < 240) {
+          const txId = `tx_bfix_${fix.id}_${ym}`;
+          validIds.add(txId);
+          const delTs = Number(state.deleted?.[txId]) || 0;
+          if (delTs < baseTs) {
+            const day = String(clampDayInMonth(ym, fix.chargeDay || 1)).padStart(2, '0');
+            const txDate = `${ym}-${day}`;
+            const txNote = `${fix.name} (Gasto fijo)`;
+            const txCat = fix.categoryId || 'cat-casa';
+            const amt = round2(fix.amount);
+            const txUpdatedAt = baseTs + idx + 1;
+            const existing = state.transactions.find(t => t.id === txId);
+            if (existing) {
+              if (Number(existing.amount) !== amt || existing.date !== txDate || existing.note !== txNote || existing.categoryId !== txCat) {
+                existing.amount = amt;
+                existing.date = txDate;
+                existing.note = txNote;
+                existing.categoryId = txCat;
+                existing.updatedAt = txUpdatedAt;
+                changed = true;
+              }
+            } else {
+              state.transactions.unshift({
+                id: txId,
+                type: 'gasto',
+                amount: amt,
+                categoryId: txCat,
+                date: txDate,
+                note: txNote,
+                sourceTag: 'Banco fijo',
+                bankFixedId: fix.id,
+                updatedAt: txUpdatedAt
+              });
+              changed = true;
+            }
+          }
+          ym = addMonthsYM(ym, 1);
+          idx++;
+        }
+      });
+
+      // 2. Préstamos bancarios
+      (state.bankLoans || []).forEach(loan => {
+        if (!loan || !loan.id || loan.autoCharge === false) return;
+        const startYM = (loan.startDate || '').slice(0, 7) || curYM;
+        const endYM = (loan.endDate || '').slice(0, 7) || startYM;
+        const limitYM = endYM < curYM ? endYM : curYM;
+        const baseTs = Number(loan.updatedAt) || 1;
+        let ym = startYM;
+        let idx = 0;
+        while (ym <= limitYM && idx < 480) {
+          const txId = `tx_bloan_${loan.id}_${ym}`;
+          validIds.add(txId);
+          const delTs = Number(state.deleted?.[txId]) || 0;
+          if (delTs < baseTs) {
+            const day = String(clampDayInMonth(ym, loan.chargeDay || 1)).padStart(2, '0');
+            const txDate = `${ym}-${day}`;
+            const txNote = `${loan.name}${loan.entity ? ` · ${loan.entity}` : ''} (Préstamo)`;
+            const txCat = loan.categoryId || 'cat-casa';
+            const amt = round2(loan.monthlyAmount);
+            const txUpdatedAt = baseTs + idx + 1;
+            const existing = state.transactions.find(t => t.id === txId);
+            if (existing) {
+              if (Number(existing.amount) !== amt || existing.date !== txDate || existing.note !== txNote || existing.categoryId !== txCat) {
+                existing.amount = amt;
+                existing.date = txDate;
+                existing.note = txNote;
+                existing.categoryId = txCat;
+                existing.updatedAt = txUpdatedAt;
+                changed = true;
+              }
+            } else {
+              state.transactions.unshift({
+                id: txId,
+                type: 'gasto',
+                amount: amt,
+                categoryId: txCat,
+                date: txDate,
+                note: txNote,
+                sourceTag: 'Préstamo',
+                bankLoanId: loan.id,
+                updatedAt: txUpdatedAt
+              });
+              changed = true;
+            }
+          }
+          ym = addMonthsYM(ym, 1);
+          idx++;
+        }
+      });
+
+      const beforeLen = state.transactions.length;
+      state.transactions = state.transactions.filter(t => {
+        if (t.bankFixedId || t.bankLoanId) return validIds.has(t.id);
+        return true;
+      });
+      if (state.transactions.length !== beforeLen) changed = true;
+      return changed;
+    }
+
+    function getLoanMetrics(loan, curYM = monthKey()) {
+      const startYM = (loan.startDate || '').slice(0, 7) || curYM;
+      const endYM = (loan.endDate || '').slice(0, 7) || startYM;
+      const totalMonths = Math.max(1, monthDiffInclusive(startYM, endYM));
+      const paidMonths = curYM < startYM ? 0 : Math.min(totalMonths, monthDiffInclusive(startYM, curYM));
+      const remainingMonths = Math.max(0, totalMonths - paidMonths);
+      const remainingAmount = round2(remainingMonths * (Number(loan.monthlyAmount) || 0));
+      const pct = Math.min(100, Math.round((paidMonths / totalMonths) * 100));
+      const status = curYM < startYM ? 'programado' : (curYM <= endYM ? 'activo' : 'finalizado');
+      return { startYM, endYM, totalMonths, paidMonths, remainingMonths, remainingAmount, pct, status };
+    }
+
+    function renderBanco() {
+      const mk = monthKey();
+      const fixedList = state.bankFixed || [];
+      const loanList = state.bankLoans || [];
+
+      const fixedMonthly = round2(fixedList.filter(f => f.active !== false && (f.startMonth || mk) <= mk).reduce((s, f) => s + Number(f.amount || 0), 0));
+      const loansMonthly = round2(loanList.filter(l => getLoanMetrics(l, mk).status === 'activo').reduce((s, l) => s + Number(l.monthlyAmount || 0), 0));
+      const totalDebt = round2(loanList.reduce((s, l) => s + getLoanMetrics(l, mk).remainingAmount, 0));
+
+      document.getElementById('bank-hero-total').textContent = fmtMoney(fixedMonthly + loansMonthly);
+      document.getElementById('bank-kpi-fixed').textContent = fmtMoney(fixedMonthly);
+      document.getElementById('bank-kpi-loans').textContent = fmtMoney(loansMonthly);
+      document.getElementById('bank-kpi-debt').textContent = fmtMoney(totalDebt);
+
+      document.querySelectorAll('.bank-tab-btn').forEach(btn => {
+        const active = btn.dataset.bankTab === activeBankTab;
+        btn.className = `bank-tab-btn py-2 rounded-lg text-xs font-bold transition ${active ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}`;
+      });
+      ['fijos', 'prestamos'].forEach(t => document.getElementById(`bank-panel-${t}`).classList.toggle('hidden', t !== activeBankTab));
+
+      // Lista gastos recurrentes
+      const fEl = document.getElementById('bank-fixed-list');
+      fEl.innerHTML = fixedList.length ? [...fixedList].sort((a, b) => Number(b.amount) - Number(a.amount)).map(f => {
+        const cat = getCat(f.categoryId);
+        const active = f.active !== false;
+        return `
+          <button type="button" data-edit-bfix="${f.id}" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 p-3.5 shadow-sm flex items-center justify-between gap-3 transition ${active ? '' : 'opacity-60'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">${esc(f.emoji || cat.emoji)}</span>
+              <div class="min-w-0">
+                <p class="text-sm font-bold truncate">${esc(f.name)} ${active ? '' : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 ml-1">Pausado</span>'}</p>
+                <p class="text-[11px] text-slate-500 truncate">${esc(cat.name)} · Día ${f.chargeDay || 1} de cada mes · Desde ${f.startMonth || mk}</p>
+              </div>
+            </div>
+            <span class="text-sm font-extrabold tabular-nums text-rose-500 dark:text-rose-400 shrink-0">−${fmtMoney(f.amount)}</span>
+          </button>`;
+      }).join('') : `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">Añade tus gastos fijos de cada mes (hipoteca, luz, agua, gas...) pulsando los accesos rápidos de arriba.</div>`;
+      fEl.querySelectorAll('[data-edit-bfix]').forEach(b => {
+        b.onclick = () => openBankFixedModal(state.bankFixed.find(x => x.id === b.dataset.editBfix));
+      });
+
+      // Lista préstamos
+      const lEl = document.getElementById('bank-loans-list');
+      lEl.innerHTML = loanList.length ? [...loanList].sort((a, b) => (a.endDate || '').localeCompare(b.endDate || '')).map(l => {
+        const m = getLoanMetrics(l, mk);
+        const cat = getCat(l.categoryId);
+        const badge = m.status === 'activo'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">Activo</span>'
+          : (m.status === 'programado'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Programado</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">Finalizado</span>');
+        return `
+          <button type="button" data-edit-bloan="${l.id}" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 p-4 shadow-sm space-y-3 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-lg shrink-0">${esc(cat.emoji)}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold truncate">${esc(l.name)}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${l.entity ? `${esc(l.entity)} · ` : ''}${fmtMoney(l.monthlyAmount)}/mes</p>
+                </div>
+              </div>
+              ${badge}
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold tabular-nums mb-1">
+                <span>${m.paidMonths}/${m.totalMonths} meses (${m.pct}%)</span>
+                <span>${l.totalAmount > 0 ? `Total ${fmtMoney(l.totalAmount)}` : `Quedan ${m.remainingMonths} m`}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-indigo-600 transition-all" style="width:${m.pct}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5">Finaliza: <strong>${fmtDate(l.endDate)}</strong> · Pendiente aprox.: <strong>${fmtMoney(m.remainingAmount)}</strong></p>
+            </div>
+          </button>`;
+      }).join('') : `<div class="col-span-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No tienes préstamos registrados.</div>`;
+      lEl.querySelectorAll('[data-edit-bloan]').forEach(b => {
+        b.onclick = () => openBankLoanModal(state.bankLoans.find(x => x.id === b.dataset.editBloan));
+      });
+    }
+
+    function fillExpenseCategorySelect(selectId, selectedId = '') {
+      const sel = document.getElementById(selectId);
+      const cats = state.categories.filter(c => c.type === 'gasto');
+      sel.innerHTML = cats.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
+      if (selectedId && cats.some(c => c.id === selectedId)) sel.value = selectedId;
+      else if (cats.some(c => c.id === 'cat-casa')) sel.value = 'cat-casa';
+      else if (cats[0]) sel.value = cats[0].id;
+    }
+
+    function openBankFixedModal(fix = null, preset = null) {
+      document.getElementById('modal-bfix-title').textContent = fix ? 'Editar gasto fijo' : 'Nuevo gasto bancario fijo';
+      document.getElementById('bfix-id').value = fix ? fix.id : '';
+      document.getElementById('bfix-emoji').value = fix ? (fix.emoji || '🏠') : (preset?.emoji || '🏠');
+      document.getElementById('bfix-name').value = fix ? fix.name : (preset?.name || '');
+      document.getElementById('bfix-amount').value = fix ? fix.amount : '';
+      document.getElementById('bfix-day').value = fix ? (fix.chargeDay || 1) : 1;
+      document.getElementById('bfix-start').value = fix ? (fix.startMonth || monthKey()) : monthKey();
+      document.getElementById('bfix-active').checked = fix ? fix.active !== false : true;
+      document.getElementById('btn-bfix-del').classList.toggle('hidden', !fix);
+      fillExpenseCategorySelect('bfix-cat', fix?.categoryId || 'cat-casa');
+      openModal('modal-bank-fixed');
+    }
+
+    function updateLoanPreview() {
+      const monthly = round2(parseDec(document.getElementById('bloan-monthly').value));
+      const start = document.getElementById('bloan-start').value;
+      const end = document.getElementById('bloan-end').value;
+      const box = document.getElementById('bloan-preview');
+      if (!start || !end || end < start || monthly <= 0) {
+        box.textContent = 'Introduce cuota mensual y fechas válidas para calcular el pendiente restante.';
+        return;
+      }
+      const m = getLoanMetrics({ monthlyAmount: monthly, startDate: start, endDate: end }, monthKey());
+      box.textContent = `Duración: ${m.totalMonths} cuotas · Quedan ${m.remainingMonths} meses (${fmtMoney(m.remainingAmount)} pendientes aprox.)`;
+    }
+
+    function openBankLoanModal(loan = null) {
+      document.getElementById('modal-bloan-title').textContent = loan ? 'Editar préstamo' : 'Nuevo préstamo';
+      document.getElementById('bloan-id').value = loan ? loan.id : '';
+      document.getElementById('bloan-name').value = loan ? loan.name : '';
+      document.getElementById('bloan-entity').value = loan ? (loan.entity || '') : '';
+      document.getElementById('bloan-monthly').value = loan ? loan.monthlyAmount : '';
+      document.getElementById('bloan-total').value = loan && loan.totalAmount ? loan.totalAmount : '';
+      document.getElementById('bloan-start').value = loan ? (loan.startDate || todayISO()) : todayISO();
+      const nextYear = new Date(); nextYear.setFullYear(nextYear.getFullYear() + 1);
+      document.getElementById('bloan-end').value = loan ? (loan.endDate || nextYear.toISOString().slice(0, 10)) : nextYear.toISOString().slice(0, 10);
+      document.getElementById('bloan-day').value = loan ? (loan.chargeDay || 1) : 1;
+      document.getElementById('bloan-autocharge').checked = loan ? loan.autoCharge !== false : true;
+      document.getElementById('btn-bloan-del').classList.toggle('hidden', !loan);
+      fillExpenseCategorySelect('bloan-cat', loan?.categoryId || 'cat-casa');
+      updateLoanPreview();
+      openModal('modal-bank-loan');
+    }
+
+    // Eventos Banco y Fijos
+    document.getElementById('btn-bank-new-fixed').addEventListener('click', () => openBankFixedModal());
+    document.getElementById('btn-bank-new-loan').addEventListener('click', () => openBankLoanModal());
+    document.querySelectorAll('.bank-tab-btn').forEach(b => b.addEventListener('click', () => { activeBankTab = b.dataset.bankTab; renderBanco(); }));
+    document.querySelectorAll('[data-bfix-quick]').forEach(b => b.addEventListener('click', () => {
+      const [name, emoji] = b.dataset.bfixQuick.split('|');
+      openBankFixedModal(null, { name, emoji });
+    }));
+    ['bloan-monthly', 'bloan-start', 'bloan-end'].forEach(id => document.getElementById(id).addEventListener('input', updateLoanPreview));
+
+    document.getElementById('form-bank-fixed').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('bfix-id').value;
+      const amount = round2(parseDec(document.getElementById('bfix-amount').value));
+      if (amount <= 0) return showToast('Introduce un importe válido', 'warn');
+      const obj = touchItem({
+        id: id || uid('bfix'),
+        emoji: document.getElementById('bfix-emoji').value.trim() || '🏠',
+        name: document.getElementById('bfix-name').value.trim(),
+        amount,
+        chargeDay: Math.min(28, Math.max(1, Number(document.getElementById('bfix-day').value) || 1)),
+        startMonth: document.getElementById('bfix-start').value || monthKey(),
+        categoryId: document.getElementById('bfix-cat').value,
+        active: document.getElementById('bfix-active').checked
+      });
+      const idx = state.bankFixed.findIndex(x => x.id === obj.id);
+      if (idx >= 0) state.bankFixed[idx] = obj; else state.bankFixed.push(obj);
+      closeModal('modal-bank-fixed');
+      activeBankTab = 'fijos';
+      saveState(idx >= 0 ? 'Gasto fijo actualizado' : 'Gasto fijo añadido');
+    });
+
+    document.getElementById('btn-bfix-del').addEventListener('click', async () => {
+      const id = document.getElementById('bfix-id').value;
+      if (!id) return;
+      if (!(await askConfirm('Eliminar gasto fijo', 'Se eliminará este gasto recurrente y sus cargos automáticos en Movimientos.'))) return;
+      const linkedIds = state.transactions.filter(t => t.bankFixedId === id).map(t => t.id);
+      markDeleted(id, linkedIds);
+      state.bankFixed = state.bankFixed.filter(x => x.id !== id);
+      state.transactions = state.transactions.filter(t => t.bankFixedId !== id);
+      closeModal('modal-bank-fixed');
+      saveState('Gasto fijo eliminado');
+    });
+
+    document.getElementById('form-bank-loan').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('bloan-id').value;
+      const monthlyAmount = round2(parseDec(document.getElementById('bloan-monthly').value));
+      const startDate = document.getElementById('bloan-start').value;
+      const endDate = document.getElementById('bloan-end').value;
+      if (monthlyAmount <= 0) return showToast('Introduce una cuota mensual válida', 'warn');
+      if (!startDate || !endDate || endDate < startDate) return showToast('La fecha de finalización debe ser posterior al inicio', 'warn');
+      const obj = touchItem({
+        id: id || uid('bloan'),
+        name: document.getElementById('bloan-name').value.trim(),
+        entity: document.getElementById('bloan-entity').value.trim(),
+        monthlyAmount,
+        totalAmount: round2(parseDec(document.getElementById('bloan-total').value)),
+        startDate,
+        endDate,
+        chargeDay: Math.min(28, Math.max(1, Number(document.getElementById('bloan-day').value) || 1)),
+        categoryId: document.getElementById('bloan-cat').value,
+        autoCharge: document.getElementById('bloan-autocharge').checked
+      });
+      const idx = state.bankLoans.findIndex(x => x.id === obj.id);
+      if (idx >= 0) state.bankLoans[idx] = obj; else state.bankLoans.push(obj);
+      closeModal('modal-bank-loan');
+      activeBankTab = 'prestamos';
+      saveState(idx >= 0 ? 'Préstamo actualizado' : 'Préstamo añadido');
+    });
+
+    document.getElementById('btn-bloan-del').addEventListener('click', async () => {
+      const id = document.getElementById('bloan-id').value;
+      if (!id) return;
+      if (!(await askConfirm('Eliminar préstamo', 'Se eliminará este préstamo y sus cuotas cargadas en Movimientos.'))) return;
+      const linkedIds = state.transactions.filter(t => t.bankLoanId === id).map(t => t.id);
+      markDeleted(id, linkedIds);
+      state.bankLoans = state.bankLoans.filter(x => x.id !== id);
+      state.transactions = state.transactions.filter(t => t.bankLoanId !== id);
+      closeModal('modal-bank-loan');
+      saveState('Préstamo eliminado');
+    });
+
     // --- Arranque ---
     if (localStorage.getItem(THEME_KEY) === 'dark') document.documentElement.classList.add('dark');
-    if (ensureEciInstallmentTransactions()) persistLocal();
+    if (ensureEciInstallmentTransactions() || ensureBankTransactions()) persistLocal();
     applyThemeIcons();
     switchView('resumen');
     updateSyncUI();
