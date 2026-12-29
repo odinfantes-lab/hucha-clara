@@ -949,6 +949,10 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Repostajes, consumo real, servicios y alertas</p>
             </div>
             <div class="flex items-center gap-2">
+              <button type="button" id="btn-drivvo-veh"
+                class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
+                Importar Seat y Yamaha
+              </button>
               <button type="button" id="btn-demo-veh"
                 class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold transition">
                 Vehículo de ejemplo
@@ -972,6 +976,9 @@
                 <button type="button" id="btn-veh-empty-add"
                   class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">+ Añadir
                   vehículo</button>
+                <button type="button" id="btn-veh-empty-drivvo"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Importar
+                  Seat y Yamaha (Drivvo)</button>
                 <button type="button" id="btn-veh-empty-demo"
                   class="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold">Cargar
                   vehículo de ejemplo</button>
@@ -3410,6 +3417,9 @@
       const emptyEl = document.getElementById('veh-empty');
       const contentEl = document.getElementById('veh-content');
       const demoBtn = document.getElementById('btn-demo-veh');
+      const drivvoBtn = document.getElementById('btn-drivvo-veh');
+      const hasDrivvoBoth = state.vehicles.some(v => v.id === 'veh_seat_drivvo') && state.vehicles.some(v => v.id === 'veh_yamaha_drivvo');
+      if (drivvoBtn) drivvoBtn.classList.toggle('hidden', hasDrivvoBoth);
       if (!state.vehicles.length) {
         emptyEl.classList.remove('hidden'); contentEl.classList.add('hidden'); demoBtn.classList.remove('hidden');
         return;
@@ -3714,6 +3724,77 @@
       ].map(touchItem));
       activeVehicleId = vid;
       if (!silent) saveState('Vehículo de ejemplo cargado');
+    }
+
+    function importDrivvoVehicles() {
+      const upsertById = (arr, item) => {
+        const stamped = touchItem(item);
+        const idx = arr.findIndex(x => x.id === stamped.id);
+        if (idx >= 0) arr[idx] = { ...arr[idx], ...stamped };
+        else arr.push(stamped);
+      };
+      upsertById(state.vehicles, {
+        id: 'veh_seat_drivvo',
+        name: 'Seat',
+        plate: '',
+        fuel: 'Diésel',
+        tank: 60,
+        odometer: 319142
+      });
+      upsertById(state.vehicles, {
+        id: 'veh_yamaha_drivvo',
+        name: 'Yamaha',
+        plate: '',
+        fuel: 'Gasolina',
+        tank: 13,
+        odometer: 11016
+      });
+      const drivvoLogs = [
+        // Yamaha (29/07/2025 - 23/10/2026)
+        {
+          id: 'vl_drivvo_yamaha_fuel',
+          vehicleId: 'veh_yamaha_drivvo',
+          kind: 'repostaje',
+          date: '2026-10-23',
+          odometer: 11016,
+          liters: 303.191,
+          pricePerUnit: 1.604,
+          amount: 486.36,
+          isFull: true,
+          place: 'Drivvo (29 repostajes)',
+          notes: 'Resumen histórico Drivvo 29/07/2025 - 23/10/2026 · Consumo medio 2,655 L/100km · Último 2,588 L/100km'
+        },
+        { id: 'vl_drivvo_yamaha_srv_1', vehicleId: 'veh_yamaha_drivvo', kind: 'servicio', date: '2025-09-15', amount: 104.83, category: 'Revisión Rodaje', place: 'Drivvo', notes: 'Servicio 09/2025' },
+        { id: 'vl_drivvo_yamaha_srv_2', vehicleId: 'veh_yamaha_drivvo', kind: 'servicio', date: '2026-04-15', amount: 82.82, category: 'Aceite Intermedio', place: 'Drivvo', notes: 'Servicio 04/2026' },
+        { id: 'vl_drivvo_yamaha_srv_3', vehicleId: 'veh_yamaha_drivvo', kind: 'servicio', date: '2026-09-15', amount: 157.42, category: 'Revisión', place: 'Drivvo', notes: 'Servicio 09/2026' },
+        // Seat (16/06/2019 - 17/12/2026)
+        {
+          id: 'vl_drivvo_seat_fuel',
+          vehicleId: 'veh_seat_drivvo',
+          kind: 'repostaje',
+          date: '2026-12-17',
+          odometer: 319142,
+          liters: 7811.183,
+          pricePerUnit: 1.499,
+          amount: 11707.19,
+          isFull: true,
+          place: 'Drivvo (423 repostajes)',
+          notes: 'Resumen histórico Drivvo 16/06/2019 - 17/12/2026 · Distancia 147.142 km · Consumo medio 5,298 L/100km · Último 5,270 L/100km'
+        },
+        { id: 'vl_drivvo_seat_srv_1', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2025-11-15', amount: 1237.77, category: 'Revisión', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_2', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2025-05-15', amount: 1228.00, category: 'Reparación de Motor', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_3', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2024-07-15', amount: 736.19, category: 'Ruedas Traseras, Discos Y Pastillas', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_4', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2022-11-15', amount: 704.16, category: 'Junta Tapa De La Culata', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_5', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2021-04-15', amount: 293.13, category: 'Reemplazo de Frenos', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_6', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2020-03-15', amount: 270.86, category: 'Inspección', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_7', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2019-11-15', amount: 60.00, category: 'Limpia Parabrisas', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_8', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2019-11-15', amount: 39.60, category: 'Inspección Técnica', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' },
+        { id: 'vl_drivvo_seat_srv_9', vehicleId: 'veh_seat_drivvo', kind: 'servicio', date: '2019-11-15', amount: 8.00, category: 'Luces', place: 'Drivvo', notes: 'Acumulado histórico Drivvo (16/06/2019 - 17/12/2026)' }
+      ];
+      drivvoLogs.forEach(l => upsertById(state.vehicleLogs, l));
+      activeVehicleId = 'veh_seat_drivvo';
+      vehRange = 'todo';
+      saveState('Vehículos Seat y Yamaha importados');
     }
 
     // --- Modales: Movimiento ---
@@ -4171,6 +4252,8 @@
     // Vehículos events
     document.getElementById('btn-new-veh').addEventListener('click', () => openVehModal());
     document.getElementById('btn-veh-empty-add').addEventListener('click', () => openVehModal());
+    document.getElementById('btn-drivvo-veh').addEventListener('click', () => importDrivvoVehicles());
+    document.getElementById('btn-veh-empty-drivvo').addEventListener('click', () => importDrivvoVehicles());
     document.getElementById('btn-demo-veh').addEventListener('click', () => loadDemoVehicle(false));
     document.getElementById('btn-veh-empty-demo').addEventListener('click', () => loadDemoVehicle(false));
     document.querySelectorAll('[data-veh-quick]').forEach(b => b.addEventListener('click', () => openVlogModal(null, b.dataset.vehQuick)));
