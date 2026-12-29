@@ -1087,13 +1087,31 @@
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div
                       class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-                      <h4 class="text-xs font-bold mb-2">Gasto por tipo</h4>
-                      <div class="relative w-full h-60"><canvas id="chart-veh-split"></canvas></div>
+                      <h4 class="text-xs font-bold mb-3">División de costes</h4>
+                      <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div class="relative w-40 h-40 shrink-0"><canvas id="chart-veh-split"></canvas></div>
+                        <div id="veh-split-legend" class="w-full space-y-2 text-xs"></div>
+                      </div>
                     </div>
                     <div
                       class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-                      <h4 class="text-xs font-bold mb-2">Gastos mensuales</h4>
-                      <div class="relative w-full h-60"><canvas id="chart-veh-monthly"></canvas></div>
+                      <h4 class="text-xs font-bold mb-3">Rutina y eficiencia de repostaje</h4>
+                      <div id="veh-fuel-stats" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+                    </div>
+                    <div
+                      class="min-w-0 md:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                      <h4 class="text-xs font-bold mb-2">Gráfico de costes por mes</h4>
+                      <div class="relative w-full h-64"><canvas id="chart-veh-monthly"></canvas></div>
+                    </div>
+                    <div
+                      class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                      <h4 class="text-xs font-bold mb-2">Gráfico de kilómetros</h4>
+                      <div class="relative w-full h-60"><canvas id="chart-veh-km"></canvas></div>
+                    </div>
+                    <div
+                      class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                      <h4 class="text-xs font-bold mb-2">Gráfico de servicios</h4>
+                      <div class="relative w-full h-60"><canvas id="chart-veh-services"></canvas></div>
                     </div>
                     <div
                       class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
@@ -3511,26 +3529,124 @@
       const exp = round2(logs.filter(l => l.kind === 'gasto').reduce((s, l) => s + Number(l.amount), 0));
       const total = round2(fuel + srv + exp);
       const odos = logs.map(l => Number(l.odometer || 0)).filter(x => x > 0);
-      const km = odos.length >= 2 ? Math.max(...odos) - Math.min(...odos) : 0;
+      let km = odos.length >= 2 ? Math.max(...odos) - Math.min(...odos) : 0;
+
+      const DRIVVO_FALLBACK = {
+        veh_seat_drivvo: { startDate: '2019-06-16', startOdo: 172000, distanceKm: 147142, refuelsCount: 423, avgCons: 5.298, lastCons: 5.270, minPrice: 1.039, maxPrice: 2.179, autonomyKm: 1133, freqDays: 6, kmBetween: 349, monthlyProj: 128.09 },
+        veh_yamaha_drivvo: { startDate: '2025-07-29', startOdo: 0, distanceKm: 11016, refuelsCount: 29, avgCons: 2.655, lastCons: 2.588, minPrice: 1.449, maxPrice: 2.025, autonomyKm: 497, freqDays: 16, kmBetween: 393, monthlyProj: 32.28 }
+      };
+      const selVehs = activeVehicleId === 'todos' ? state.vehicles : state.vehicles.filter(v => v.id === activeVehicleId);
+      const getDrivvo = (v) => v.drivvoSummary || DRIVVO_FALLBACK[v.id] || null;
+      const drivvoVehs = vehRange === 'todo' ? selVehs.filter(v => getDrivvo(v)) : [];
+      if (km === 0 && drivvoVehs.length) km = drivvoVehs.reduce((s, v) => s + Number(getDrivvo(v).distanceKm || 0), 0);
+      const shownCons = avgCons != null ? avgCons : (drivvoVehs.length === 1 ? getDrivvo(drivvoVehs[0]).avgCons : null);
 
       document.getElementById('vr-total').textContent = fmtMoney(total);
-      document.getElementById('vr-cons').textContent = avgCons != null ? `${avgCons.toFixed(1).replace('.', ',')} L/100` : '—';
+      document.getElementById('vr-cons').textContent = shownCons != null ? `${shownCons.toFixed(2).replace('.', ',')} L/100` : '—';
       document.getElementById('vr-costkm').textContent = km > 0 ? `${(total / km).toFixed(2).replace('.', ',')} €/km` : '—';
       document.getElementById('vr-km').textContent = `${km.toLocaleString('es-ES')} km`;
 
       const c = chartColors();
       makeChart('vSplit', 'chart-veh-split', {
         type: 'doughnut',
-        data: { labels: ['Combustible', 'Servicios', 'Gastos'], datasets: [{ data: [fuel, srv, exp], backgroundColor: ['#F59E0B', '#4F46E5', '#F43F5E'], borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 12, font: { size: 11 } } } } }
+        data: { labels: ['Repostajes', 'Servicios', 'Gastos'], datasets: [{ data: [fuel, srv, exp], backgroundColor: ['#F59E0B', '#8B5E4B', '#EF4444'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false } } }
       });
 
-      const months = [];
-      for (let i = 5; i >= 0; i--) months.push(monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+      const splitRows = [
+        { label: 'Repostajes', val: fuel, color: '#F59E0B' },
+        { label: 'Servicios', val: srv, color: '#8B5E4B' },
+        { label: 'Gastos', val: exp, color: '#EF4444' }
+      ];
+      document.getElementById('veh-split-legend').innerHTML = splitRows.map(r => {
+        const pct = total > 0 ? ((r.val / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+        return `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+          <span class="flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.color}"></span>${r.label}</span>
+          <span class="tabular-nums font-bold">${fmtMoney(r.val)} <span class="text-slate-400 font-semibold">(${pct}%)</span></span>
+        </div>`;
+      }).join('');
+
+      // Rutina y eficiencia de repostaje
+      const fuelLogs = logs.filter(l => l.kind === 'repostaje');
+      const totalLiters = fuelLogs.reduce((s, l) => s + Number(l.liters || 0), 0);
+      const weightedPrice = totalLiters > 0 ? (fuel / totalLiters) : null;
+      const singleDrivvo = drivvoVehs.length === 1 ? getDrivvo(drivvoVehs[0]) : null;
+      const monthlyProj = singleDrivvo?.monthlyProj ?? null;
+      const autonomyKm = singleDrivvo?.autonomyKm ?? (shownCons && selVehs.length === 1 && selVehs[0].tank ? Math.round((selVehs[0].tank / shownCons) * 100) : null);
+      const freqDays = singleDrivvo?.freqDays ?? null;
+      document.getElementById('veh-fuel-stats').innerHTML = [
+        { k: 'Volumen total', v: `${totalLiters.toLocaleString('es-ES', { maximumFractionDigits: 1 })} L`, sub: singleDrivvo ? `${singleDrivvo.refuelsCount} repostajes` : `${fuelLogs.length} registros` },
+        { k: 'Precio medio', v: weightedPrice != null ? `${weightedPrice.toFixed(3).replace('.', ',')} €/L` : '—', sub: singleDrivvo ? `Mín ${singleDrivvo.minPrice.toFixed(3).replace('.', ',')} · Máx ${singleDrivvo.maxPrice.toFixed(3).replace('.', ',')}` : 'Media ponderada' },
+        { k: 'Autonomía est.', v: autonomyKm != null ? `${autonomyKm.toLocaleString('es-ES')} km` : '—', sub: freqDays ? `Cada ${freqDays} días (${singleDrivvo.kmBetween} km)` : 'Según depósito' },
+        { k: 'Proyección mes', v: monthlyProj != null ? fmtMoney(monthlyProj) : '—', sub: singleDrivvo ? `Último: ${singleDrivvo.lastCons.toFixed(3).replace('.', ',')} L/100` : 'En combustible' }
+      ].map(item => `<div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2.5">
+        <p class="text-[10px] text-slate-500">${item.k}</p>
+        <p class="text-sm font-extrabold tabular-nums mt-0.5">${item.v}</p>
+        <p class="text-[10px] text-slate-400 truncate mt-0.5">${item.sub}</p>
+      </div>`).join('');
+
+      // Gráfico de costes por mes (apilado estilo Drivvo)
+      let monthList = [];
+      if (vehRange === 'todo' || vehRange === 'anio') {
+        const set = new Set(logs.filter(l => l.kind !== 'ingreso' && l.date).map(l => l.date.slice(0, 7)));
+        monthList = Array.from(set).sort();
+      }
+      if (!monthList.length) {
+        const n = vehRange === '3m' ? 3 : 6;
+        for (let i = n - 1; i >= 0; i--) monthList.push(monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+      }
+      const sumKindMonth = (k, m) => round2(logs.filter(l => l.kind === k && (l.date || '').startsWith(m)).reduce((s, l) => s + Number(l.amount), 0));
       makeChart('vMonthly', 'chart-veh-monthly', {
         type: 'bar',
-        data: { labels: months.map(m => `${m.slice(5)}/${m.slice(2, 4)}`), datasets: [{ label: 'Gasto €', data: months.map(m => round2(scoped.filter(l => l.kind !== 'ingreso' && (l.date || '').startsWith(m)).reduce((s, l) => s + Number(l.amount), 0))), backgroundColor: '#F59E0B', borderRadius: 6 }] },
+        data: {
+          labels: monthList.map(m => `${m.slice(5)}/${m.slice(2, 4)}`),
+          datasets: [
+            { label: 'Repostaje', data: monthList.map(m => sumKindMonth('repostaje', m)), backgroundColor: '#F59E0B', borderRadius: 4 },
+            { label: 'Servicio', data: monthList.map(m => sumKindMonth('servicio', m)), backgroundColor: '#8B5E4B', borderRadius: 4 },
+            { label: 'Gasto', data: monthList.map(m => sumKindMonth('gasto', m)), backgroundColor: '#EF4444', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 10, font: { size: 11 } } } },
+          scales: { x: { stacked: true, ticks: { color: c.text, font: { size: 10 } } }, y: { stacked: true, grid: { color: c.grid }, ticks: { color: c.text } } }
+        }
+      });
+
+      // Gráfico de kilómetros (línea cian estilo Drivvo)
+      const kmPts = [];
+      drivvoVehs.forEach(v => {
+        const ds = getDrivvo(v);
+        if (ds?.startDate != null && ds?.startOdo != null) {
+          kmPts.push({ date: ds.startDate, odo: ds.startOdo });
+        }
+      });
+      logs.filter(l => Number(l.odometer) > 0).forEach(l => kmPts.push({ date: l.date || '', odo: Number(l.odometer) }));
+      kmPts.sort((a, b) => a.date.localeCompare(b.date));
+      makeChart('vKm', 'chart-veh-km', {
+        type: 'line',
+        data: {
+          labels: kmPts.map(p => fmtDate(p.date)),
+          datasets: [{ label: 'Kilómetros', data: kmPts.map(p => p.odo), borderColor: '#06B6D4', backgroundColor: 'rgba(6,182,212,0.14)', fill: true, tension: 0.25, pointRadius: 4 }]
+        },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: c.text } }, y: { grid: { color: c.grid }, ticks: { color: c.text } } } }
+      });
+
+      // Gráfico de servicios (donut por categoría estilo Drivvo)
+      const srvMap = {};
+      logs.filter(l => l.kind === 'servicio').forEach(l => {
+        const k = l.category || 'Servicio';
+        srvMap[k] = round2((srvMap[k] || 0) + Number(l.amount));
+      });
+      const srvEntries = Object.entries(srvMap).sort((a, b) => b[1] - a[1]);
+      const srvColors = ['#8B5E4B', '#A8826F', '#C7A99A', '#D6C4BA', '#94A3B8', '#64748B', '#CBD5E1', '#475569', '#E2E8F0'];
+      makeChart('vServices', 'chart-veh-services', {
+        type: 'doughnut',
+        data: {
+          labels: srvEntries.length ? srvEntries.map(([k, v]) => `${k} (${fmtMoney(v)})`) : ['Sin servicios'],
+          datasets: [{ data: srvEntries.length ? srvEntries.map(([, v]) => v) : [1], backgroundColor: srvEntries.length ? srvEntries.map((_, i) => srvColors[i % srvColors.length]) : ['#E2E8F0'], borderWidth: 1, borderColor: '#fff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 10, font: { size: 10 } } } } }
       });
 
       makeChart('vCons', 'chart-veh-cons', {
@@ -3739,7 +3855,13 @@
         plate: '',
         fuel: 'Diésel',
         tank: 60,
-        odometer: 319142
+        odometer: 319142,
+        drivvoSummary: {
+          startDate: '2019-06-16', startOdo: 172000, distanceKm: 147142,
+          refuelsCount: 423, avgCons: 5.298, lastCons: 5.270,
+          minPrice: 1.039, maxPrice: 2.179, autonomyKm: 1133,
+          freqDays: 6, kmBetween: 349, monthlyProj: 128.09
+        }
       });
       upsertById(state.vehicles, {
         id: 'veh_yamaha_drivvo',
@@ -3747,7 +3869,13 @@
         plate: '',
         fuel: 'Gasolina',
         tank: 13,
-        odometer: 11016
+        odometer: 11016,
+        drivvoSummary: {
+          startDate: '2025-07-29', startOdo: 0, distanceKm: 11016,
+          refuelsCount: 29, avgCons: 2.655, lastCons: 2.588,
+          minPrice: 1.449, maxPrice: 2.025, autonomyKm: 497,
+          freqDays: 16, kmBetween: 393, monthlyProj: 32.28
+        }
       });
       const drivvoLogs = [
         // Yamaha (29/07/2025 - 23/10/2026)
