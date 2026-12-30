@@ -215,7 +215,8 @@
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="./icon-192.png" alt="" class="w-8 h-8 rounded-lg object-contain bg-white shrink-0" />
-          <span id="mobile-header-title" class="text-base font-extrabold tracking-tight truncate">Control de gastos</span>
+          <span id="mobile-header-title" class="text-base font-extrabold tracking-tight truncate">Control de
+            gastos</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-action="sync-now" title="Sincronizar"
@@ -274,7 +275,8 @@
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-bold">Metas de ahorro</h2>
-                <p id="huchas-subtitle" class="text-xs text-slate-500 dark:text-slate-400">0,00 € ahorrados · 0 metas activas</p>
+                <p id="huchas-subtitle" class="text-xs text-slate-500 dark:text-slate-400">0,00 € ahorrados · 0 metas
+                  activas</p>
               </div>
               <button type="button" id="btn-new-goal"
                 class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
@@ -297,6 +299,44 @@
                 class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
                 Cargar datos de ejemplo
               </button>
+            </div>
+          </div>
+
+          <!-- Posición global y último tramo nómina -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Posición global (histórico)</h3>
+                <span id="res-global-net" class="text-sm font-extrabold tabular-nums">0,00 €</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5">
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Ingresos totales</p>
+                  <p id="res-global-inc" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">0,00 €</p>
+                </div>
+                <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 p-2.5">
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Gastos totales</p>
+                  <p id="res-global-exp" class="text-base font-extrabold text-rose-500 dark:text-rose-400 tabular-nums mt-0.5">0,00 €</p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Tramo nómina (<span id="res-payroll-range">29 → 28</span>)</h3>
+                <span id="res-pay-net" class="text-sm font-extrabold tabular-nums">0,00 €</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5">
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Ingresos tramo</p>
+                  <p id="res-pay-inc" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">0,00 €</p>
+                </div>
+                <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 p-2.5">
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Gastos tramo</p>
+                  <p id="res-pay-exp" class="text-base font-extrabold text-rose-500 dark:text-rose-400 tabular-nums mt-0.5">0,00 €</p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -370,8 +410,10 @@
                 <span
                   class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 text-lg">💳</span>
                 <div class="min-w-0">
-                  <p id="res-eci-alert-title" class="text-xs font-bold text-emerald-900 dark:text-emerald-200 truncate"></p>
-                  <p class="text-[11px] text-emerald-700 dark:text-emerald-300 truncate">Revisa importe, categoría y confirma para sumar al mes.</p>
+                  <p id="res-eci-alert-title" class="text-xs font-bold text-emerald-900 dark:text-emerald-200 truncate">
+                  </p>
+                  <p class="text-[11px] text-emerald-700 dark:text-emerald-300 truncate">Revisa importe, categoría y
+                    confirma para sumar al mes.</p>
                 </div>
               </div>
               <button type="button" data-nav="eci"
@@ -521,12 +563,13 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold tracking-tight">Tarjeta El Corte Inglés</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Saldo rotativo mensual, compras diarias, captura con confirmación y ventas a plazos</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Saldo rotativo mensual, compras diarias, captura con
+                confirmación y ventas a plazos</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-eci-new-purchase"
                 class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                + Compra diaria
+                + Compra / Abono
               </button>
               <button type="button" id="btn-eci-new-plan"
                 class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
@@ -536,12 +579,15 @@
           </div>
 
           <!-- Hero Tarjeta ECI: Saldo Rotativo -->
-          <div class="rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white p-5 sm:p-6 shadow-sm space-y-4">
+          <div
+            class="rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-700 to-teal-800 text-white p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="min-w-0">
-                <p id="eci-month-label" class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Plazo actual</p>
+                <p id="eci-month-label" class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Plazo
+                  actual</p>
                 <p class="text-xs text-emerald-200 mt-2">Disponible en el plazo actual</p>
-                <p id="eci-hero-available" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5">0,00 €</p>
+                <p id="eci-hero-available"
+                  class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5">0,00 €</p>
                 <p id="eci-hero-sub" class="text-xs text-emerald-100 mt-1.5 tabular-nums">Límite rotativo: 657,00 €</p>
               </div>
               <button type="button" id="btn-eci-edit-limit"
@@ -556,7 +602,8 @@
                 <span id="eci-prog-pct" class="tabular-nums">0%</span>
               </div>
               <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden">
-                <div id="eci-prog-bar" class="h-full rounded-full bg-white transition-all duration-300" style="width: 0%"></div>
+                <div id="eci-prog-bar" class="h-full rounded-full bg-white transition-all duration-300"
+                  style="width: 0%"></div>
               </div>
             </div>
 
@@ -581,35 +628,54 @@
             <button type="button" id="btn-eci-card-prev"
               class="text-left min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 p-3.5 sm:p-4 shadow-sm transition space-y-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 truncate">Recibo cerrado</span>
-                <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Anterior</span>
+                <span
+                  class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 truncate">Recibo
+                  cerrado</span>
+                <span
+                  class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Anterior</span>
               </div>
-              <p id="eci-prev-total" class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums truncate">0,00 €</p>
-              <p id="eci-prev-range" class="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">11 — 10</p>
-              <p id="eci-prev-detail" class="text-[10px] text-slate-400 dark:text-slate-500 truncate">Compras: 0 € · Plazos: 0 €</p>
+              <p id="eci-prev-total"
+                class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums truncate">0,00
+                €</p>
+              <p id="eci-prev-range"
+                class="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">11 — 10</p>
+              <p id="eci-prev-detail" class="text-[10px] text-slate-400 dark:text-slate-500 truncate">Compras: 0 € ·
+                Plazos: 0 €</p>
             </button>
 
             <button type="button" id="btn-eci-card-cur"
               class="text-left min-w-0 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 p-3.5 sm:p-4 shadow-sm transition space-y-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 truncate">Plazo actual</span>
-                <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-600 text-white">En curso</span>
+                <span
+                  class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 truncate">Plazo
+                  actual</span>
+                <span
+                  class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-600 text-white">En
+                  curso</span>
               </div>
-              <p id="eci-cur-total" class="text-lg sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums truncate">0,00 €</p>
-              <p id="eci-cur-range" class="text-[10px] sm:text-[11px] font-semibold text-emerald-700/80 dark:text-emerald-300/80 truncate">11 — 10</p>
-              <p id="eci-cur-detail" class="text-[10px] text-emerald-700/70 dark:text-emerald-400/70 truncate">Compras: 0 € · Plazos: 0 €</p>
+              <p id="eci-cur-total"
+                class="text-lg sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums truncate">
+                0,00 €</p>
+              <p id="eci-cur-range"
+                class="text-[10px] sm:text-[11px] font-semibold text-emerald-700/80 dark:text-emerald-300/80 truncate">
+                11 — 10</p>
+              <p id="eci-cur-detail" class="text-[10px] text-emerald-700/70 dark:text-emerald-400/70 truncate">Compras:
+                0 € · Plazos: 0 €</p>
             </button>
           </div>
 
           <!-- Bandeja de compras capturadas pendientes de confirmar -->
-          <div id="eci-pending-wrap" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800 p-4 sm:p-5 space-y-3">
+          <div id="eci-pending-wrap"
+            class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800 p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-sm font-extrabold text-amber-950 dark:text-amber-100 flex items-center gap-2">
                   <span>🔔 Compras capturadas pendientes de confirmar</span>
-                  <span id="eci-pending-count" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">0</span>
+                  <span id="eci-pending-count"
+                    class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">0</span>
                 </h3>
-                <p class="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">Comprueba el importe, elige o añade una categoría y confirma para sumar al gasto.</p>
+                <p class="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">Comprueba el importe, elige o añade una
+                  categoría y confirma para sumar al gasto.</p>
               </div>
             </div>
             <div id="eci-pending-list" class="space-y-2.5"></div>
@@ -617,15 +683,19 @@
 
           <!-- Sub-pestañas ECI -->
           <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
-            <button type="button" data-eci-tab="compras" class="eci-tab-btn py-2 rounded-lg text-xs font-bold transition">Compras</button>
-            <button type="button" data-eci-tab="plazos" class="eci-tab-btn py-2 rounded-lg text-xs font-bold transition">Plazos</button>
-            <button type="button" data-eci-tab="captura" class="eci-tab-btn py-2 rounded-lg text-xs font-bold transition">Captura auto</button>
+            <button type="button" data-eci-tab="compras"
+              class="eci-tab-btn py-2 rounded-lg text-xs font-bold transition">Compras</button>
+            <button type="button" data-eci-tab="plazos"
+              class="eci-tab-btn py-2 rounded-lg text-xs font-bold transition">Plazos</button>
+            <button type="button" data-eci-tab="captura"
+              class="eci-tab-btn py-2 rounded-lg text-xs font-bold transition">Captura auto</button>
           </div>
 
           <!-- Panel Compras diarias -->
           <div id="eci-panel-compras" class="space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <select id="eci-month-filter" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold"></select>
+              <select id="eci-month-filter"
+                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold"></select>
               <span id="eci-compras-sum" class="text-xs font-bold text-slate-500 tabular-nums">0,00 €</span>
             </div>
             <div id="eci-purchases-list" class="space-y-2.5"></div>
@@ -633,8 +703,10 @@
 
           <!-- Panel Ventas a plazos -->
           <div id="eci-panel-plazos" class="hidden space-y-3">
-            <div class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
-              Las cuotas mensuales de tus ventas a plazos activas se cargan <strong>automáticamente</strong> en tu gasto del mes mientras duren, y también consumen tu saldo rotativo mensual.
+            <div
+              class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
+              Las cuotas mensuales de tus ventas a plazos activas se cargan <strong>automáticamente</strong> en tu gasto
+              del mes mientras duren, y también consumen tu saldo rotativo mensual.
             </div>
             <div id="eci-plans-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
@@ -642,35 +714,47 @@
           <!-- Panel Captura automática -->
           <div id="eci-panel-captura" class="hidden space-y-4">
             <!-- Captura inteligente desde texto / SMS / extracto -->
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <div
+              class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
               <h3 class="text-sm font-bold">Capturar compras desde SMS, correo o extracto</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                Pega aquí el aviso de compra de El Corte Inglés / Financiera ECI (una o varias líneas). La app detectará los importes, comercios y fechas y te pedirá confirmación antes de guardarlos.
+                Pega aquí el aviso de compra de El Corte Inglés / Financiera ECI (una o varias líneas). La app detectará
+                los importes, comercios y fechas y te pedirá confirmación antes de guardarlos.
               </p>
-              <textarea id="eci-capture-text" rows="4" placeholder="Ejemplo:&#10;Compra tarjeta ECI 42,80 € Hipercor 28/12/2026&#10;Supermercado El Corte Inglés 18,45 EUR" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <textarea id="eci-capture-text" rows="4"
+                placeholder="Ejemplo:&#10;Compra tarjeta ECI 42,80 € Hipercor 28/12/2026&#10;Supermercado El Corte Inglés 18,45 EUR"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
               <div class="flex flex-wrap gap-2">
-                <button type="button" id="btn-eci-parse-text" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                <button type="button" id="btn-eci-parse-text"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                   Detectar y pedir confirmación
                 </button>
-                <button type="button" id="btn-eci-test-capture" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                <button type="button" id="btn-eci-test-capture"
+                  class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
                   Probar captura de ejemplo
                 </button>
               </div>
             </div>
 
             <!-- Automatización iPhone (Apple Pay / Atajos) -->
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <div
+              class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
               <h3 class="text-sm font-bold">Automatización en iPhone (Apple Pay / Atajos)</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                Las webs no pueden leer notificaciones ni Apple Pay en secreto por seguridad de Apple, pero puedes conectarlo gratis en 2 minutos con la app <strong>Atajos</strong> de tu iPhone:
+                Las webs no pueden leer notificaciones ni Apple Pay en secreto por seguridad de Apple, pero puedes
+                conectarlo gratis en 2 minutos con la app <strong>Atajos</strong> de tu iPhone:
               </p>
               <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal pl-4">
-                <li>Abre <strong>Atajos → Automatización → +</strong> y elige <strong>Transacción</strong> (al pagar con Apple Pay con tu tarjeta ECI) o <strong>Correo / Mensaje</strong> de El Corte Inglés.</li>
-                <li>Añade la acción <strong>Abrir URL</strong> usando este enlace (sustituyendo importe y comercio con las variables del atajo):</li>
+                <li>Abre <strong>Atajos → Automatización → +</strong> y elige <strong>Transacción</strong> (al pagar con
+                  Apple Pay con tu tarjeta ECI) o <strong>Correo / Mensaje</strong> de El Corte Inglés.</li>
+                <li>Añade la acción <strong>Abrir URL</strong> usando este enlace (sustituyendo importe y comercio con
+                  las variables del atajo):</li>
               </ol>
-              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-mono break-all select-all" id="eci-shortcut-url-preview"></div>
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-mono break-all select-all"
+                id="eci-shortcut-url-preview"></div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" id="btn-eci-copy-shortcut" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                <button type="button" id="btn-eci-copy-shortcut"
+                  class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
                   Copiar enlace para Atajo
                 </button>
               </div>
@@ -685,7 +769,8 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold tracking-tight">Banco y Gastos Fijos</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Recibos recurrentes (hipoteca, luz, agua, gas...) y préstamos con fecha de fin</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Recibos recurrentes (hipoteca, luz, agua, gas...) y
+                préstamos con fecha de fin</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-bank-new-fixed"
@@ -700,10 +785,12 @@
           </div>
 
           <!-- Hero Resumen Banco -->
-          <div class="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-800 to-indigo-900 text-white p-5 sm:p-6 shadow-sm space-y-4">
+          <div
+            class="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-800 to-indigo-900 text-white p-5 sm:p-6 shadow-sm space-y-4">
             <div class="min-w-0">
               <p class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Carga fija mensual</p>
-              <p id="bank-hero-total" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-1">0,00 €</p>
+              <p id="bank-hero-total" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-1">0,00
+                €</p>
               <p class="text-xs text-slate-300 mt-1">Se añade automáticamente a tus gastos del mes en Movimientos.</p>
             </div>
             <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center sm:text-left">
@@ -724,27 +811,43 @@
 
           <!-- Sub-pestañas Banco -->
           <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
-            <button type="button" data-bank-tab="fijos" class="bank-tab-btn py-2 rounded-lg text-xs font-bold transition">Gastos recurrentes</button>
-            <button type="button" data-bank-tab="prestamos" class="bank-tab-btn py-2 rounded-lg text-xs font-bold transition">Préstamos</button>
+            <button type="button" data-bank-tab="fijos"
+              class="bank-tab-btn py-2 rounded-lg text-xs font-bold transition">Gastos recurrentes</button>
+            <button type="button" data-bank-tab="prestamos"
+              class="bank-tab-btn py-2 rounded-lg text-xs font-bold transition">Préstamos</button>
           </div>
 
           <!-- Panel Gastos recurrentes -->
           <div id="bank-panel-fijos" class="space-y-3">
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-bfix-quick="Hipoteca|🏠" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🏠 + Hipoteca</button>
-              <button type="button" data-bfix-quick="Luz|💡" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">💡 + Luz</button>
-              <button type="button" data-bfix-quick="Agua|💧" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">💧 + Agua</button>
-              <button type="button" data-bfix-quick="Gas|🔥" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🔥 + Gas</button>
-              <button type="button" data-bfix-quick="Comunidad|🏢" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🏢 + Comunidad</button>
-              <button type="button" data-bfix-quick="Internet|📶" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">📶 + Internet</button>
+              <button type="button" data-bfix-quick="Hipoteca|🏠"
+                class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🏠
+                + Hipoteca</button>
+              <button type="button" data-bfix-quick="Luz|💡"
+                class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">💡
+                + Luz</button>
+              <button type="button" data-bfix-quick="Agua|💧"
+                class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">💧
+                + Agua</button>
+              <button type="button" data-bfix-quick="Gas|🔥"
+                class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🔥
+                + Gas</button>
+              <button type="button" data-bfix-quick="Comunidad|🏢"
+                class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">🏢
+                + Comunidad</button>
+              <button type="button" data-bfix-quick="Internet|📶"
+                class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-indigo-400 transition">📶
+                + Internet</button>
             </div>
             <div id="bank-fixed-list" class="space-y-2.5"></div>
           </div>
 
           <!-- Panel Préstamos -->
           <div id="bank-panel-prestamos" class="hidden space-y-3">
-            <div class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
-              Las cuotas mensuales de tus préstamos activos se cargan <strong>automáticamente</strong> en tus gastos del mes hasta llegar a su fecha de finalización.
+            <div
+              class="rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
+              Las cuotas mensuales de tus préstamos activos se cargan <strong>automáticamente</strong> en tus gastos del
+              mes hasta llegar a su fecha de finalización.
             </div>
             <div id="bank-loans-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
@@ -1903,21 +2006,35 @@
 
   <!-- Modal Compra / Confirmación Tarjeta ECI -->
   <div id="modal-eci-confirm" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
-    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-eci-confirm">
-      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
-        <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4"
+      data-backdrop="modal-eci-confirm">
+      <div
+        class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div
+          class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-eci-p-title" class="text-base font-extrabold">Confirmar compra Tarjeta ECI</h3>
-          <button type="button" data-close="modal-eci-confirm" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+          <button type="button" data-close="modal-eci-confirm"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-eci-purchase" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
+        <form id="form-eci-purchase"
+          class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <input type="hidden" id="eci-p-id" />
           <input type="hidden" id="eci-p-pending-id" />
-          <div id="eci-p-captured-banner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-900 dark:text-amber-200">
+          <input type="hidden" id="eci-p-kind" value="compra" />
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" data-eci-p-kind="compra"
+              class="eci-p-kind-tab py-2 rounded-lg text-xs font-bold transition">Compra</button>
+            <button type="button" data-eci-p-kind="abono"
+              class="eci-p-kind-tab py-2 rounded-lg text-xs font-bold transition">Abono (devolución)</button>
+          </div>
+          <div id="eci-p-captured-banner"
+            class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-900 dark:text-amber-200">
             Compra capturada automáticamente. Comprueba el importe, elige categoría y confirma.
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Importe a confirmar (€)</label>
-            <input id="eci-p-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="0,00"
+            <input id="eci-p-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required
+              placeholder="0,00"
               class="w-full px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-2xl font-extrabold text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -1935,27 +2052,40 @@
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label class="text-xs font-semibold text-slate-500">Categoría</label>
-              <button type="button" id="btn-eci-p-toggle-cat" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ Nueva categoría</button>
+              <button type="button" id="btn-eci-p-toggle-cat"
+                class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ Nueva
+                categoría</button>
             </div>
-            <div id="eci-p-newcat-wrap" class="hidden mb-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex gap-2">
-              <input id="eci-p-newcat-emoji" type="text" value="🛍️" class="w-12 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-center text-sm" />
-              <input id="eci-p-newcat-name" type="text" placeholder="Nombre nueva categoría" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-xs" />
-              <button type="button" id="btn-eci-p-addcat" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shrink-0">Añadir</button>
+            <div id="eci-p-newcat-wrap"
+              class="hidden mb-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex gap-2">
+              <input id="eci-p-newcat-emoji" type="text" value="🛍️"
+                class="w-12 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-center text-sm" />
+              <input id="eci-p-newcat-name" type="text" placeholder="Nombre nueva categoría"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-xs" />
+              <button type="button" id="btn-eci-p-addcat"
+                class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shrink-0">Añadir</button>
             </div>
             <div id="eci-p-cat-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Notas (opcional)</label>
-            <input id="eci-p-note" type="text" placeholder="Detalles o ticket" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            <input id="eci-p-note" type="text" placeholder="Detalles o ticket"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
           </div>
-          <label class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
+          <label
+            class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
             <input id="eci-p-link" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
             <span>Contar también en Gastos del mes (Movimientos)</span>
           </label>
           <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" id="btn-eci-p-del" class="hidden px-3.5 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
-            <button type="button" id="btn-eci-p-to-plan" class="hidden px-3.5 py-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Pasar a plazos</button>
-            <button type="submit" id="btn-eci-p-submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Confirmar compra</button>
+            <button type="button" id="btn-eci-p-del"
+              class="hidden px-3.5 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
+            <button type="button" id="btn-eci-p-to-plan"
+              class="hidden px-3.5 py-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Pasar
+              a plazos</button>
+            <button type="submit" id="btn-eci-p-submit"
+              class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Confirmar
+              compra</button>
           </div>
         </form>
       </div>
@@ -1965,12 +2095,16 @@
   <!-- Modal Venta a Plazos ECI -->
   <div id="modal-eci-plan" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-eci-plan">
-      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
-        <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div
+        class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div
+          class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-eci-pl-title" class="text-base font-extrabold">Nueva venta a plazos ECI</h3>
-          <button type="button" data-close="modal-eci-plan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+          <button type="button" data-close="modal-eci-plan"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-eci-plan" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
+        <form id="form-eci-plan"
+          class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <input type="hidden" id="eci-pl-id" />
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Concepto / Producto</label>
@@ -1980,7 +2114,8 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Cuantía total (€)</label>
-              <input id="eci-pl-total" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="600,00"
+              <input id="eci-pl-total" type="number" step="0.01" min="0.01" inputmode="decimal" required
+                placeholder="600,00"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
             </div>
             <div>
@@ -1990,46 +2125,73 @@
             </div>
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button type="button" data-pl-preset="3" class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">3 meses</button>
-            <button type="button" data-pl-preset="6" class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">6 meses</button>
-            <button type="button" data-pl-preset="9" class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">9 meses</button>
-            <button type="button" data-pl-preset="12" class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">12 meses</button>
-            <button type="button" data-pl-preset="18" class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">18 meses</button>
-            <button type="button" data-pl-preset="24" class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">24 meses</button>
+            <button type="button" data-pl-preset="3"
+              class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">3
+              meses</button>
+            <button type="button" data-pl-preset="6"
+              class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">6
+              meses</button>
+            <button type="button" data-pl-preset="9"
+              class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">9
+              meses</button>
+            <button type="button" data-pl-preset="12"
+              class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">12
+              meses</button>
+            <button type="button" data-pl-preset="18"
+              class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">18
+              meses</button>
+            <button type="button" data-pl-preset="24"
+              class="eci-pl-preset px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold shrink-0">24
+              meses</button>
           </div>
-          <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between gap-2">
+          <div
+            class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Cuota mensual automática</span>
-            <span id="eci-pl-preview" class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0,00 €/mes</span>
+            <span id="eci-pl-preview"
+              class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0,00 €/mes</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Mes primera cuota</label>
-              <input id="eci-pl-start" type="month" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+              <input id="eci-pl-start" type="month" required
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Día de cargo</label>
-              <input id="eci-pl-day" type="number" min="1" max="28" value="1" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+              <input id="eci-pl-day" type="number" min="1" max="28" value="1"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
             </div>
           </div>
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label class="text-xs font-semibold text-slate-500">Categoría del gasto</label>
-              <button type="button" id="btn-eci-pl-toggle-cat" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ Nueva categoría</button>
+              <button type="button" id="btn-eci-pl-toggle-cat"
+                class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">+ Nueva
+                categoría</button>
             </div>
-            <div id="eci-pl-newcat-wrap" class="hidden mb-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex gap-2">
-              <input id="eci-pl-newcat-emoji" type="text" value="🛋️" class="w-12 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-center text-sm" />
-              <input id="eci-pl-newcat-name" type="text" placeholder="Nombre nueva categoría" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-xs" />
-              <button type="button" id="btn-eci-pl-addcat" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shrink-0">Añadir</button>
+            <div id="eci-pl-newcat-wrap"
+              class="hidden mb-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex gap-2">
+              <input id="eci-pl-newcat-emoji" type="text" value="🛋️"
+                class="w-12 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-center text-sm" />
+              <input id="eci-pl-newcat-name" type="text" placeholder="Nombre nueva categoría"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-xs" />
+              <button type="button" id="btn-eci-pl-addcat"
+                class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shrink-0">Añadir</button>
             </div>
-            <select id="eci-pl-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+            <select id="eci-pl-cat"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
           </div>
-          <label class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
+          <label
+            class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
             <input id="eci-pl-autocharge" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
             <span>Cargar cuotas automáticamente en Gastos del mes mientras dure</span>
           </label>
           <div class="flex gap-2">
-            <button type="button" id="btn-eci-pl-del" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
-            <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Guardar venta a plazos</button>
+            <button type="button" id="btn-eci-pl-del"
+              class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
+            <button type="submit"
+              class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Guardar
+              venta a plazos</button>
           </div>
         </form>
       </div>
@@ -2039,10 +2201,12 @@
   <!-- Modal Ajustar Saldo Rotativo ECI -->
   <div id="modal-eci-limit" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-eci-limit">
-      <div class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+      <div
+        class="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 class="text-base font-extrabold">Saldo rotativo mensual ECI</h3>
-          <button type="button" data-close="modal-eci-limit" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+          <button type="button" data-close="modal-eci-limit"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
         <form id="form-eci-limit" class="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <div>
@@ -2050,7 +2214,9 @@
             <input id="eci-limit-input" type="number" step="0.01" min="0" inputmode="decimal" required
               class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl font-extrabold text-center tabular-nums" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Guardar límite</button>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Guardar
+            límite</button>
         </form>
       </div>
     </div>
@@ -2058,52 +2224,67 @@
 
   <!-- Modal Gasto Bancario Recurrente -->
   <div id="modal-bank-fixed" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
-    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-bank-fixed">
-      <div class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
-        <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4"
+      data-backdrop="modal-bank-fixed">
+      <div
+        class="w-full sm:max-w-md max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div
+          class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-bfix-title" class="text-base font-extrabold">Nuevo gasto bancario fijo</h3>
-          <button type="button" data-close="modal-bank-fixed" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+          <button type="button" data-close="modal-bank-fixed"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-bank-fixed" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
+        <form id="form-bank-fixed"
+          class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
           <input type="hidden" id="bfix-id" />
           <div class="grid grid-cols-4 gap-2">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Emoji</label>
-              <input id="bfix-emoji" type="text" value="🏠" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-lg" />
+              <input id="bfix-emoji" type="text" value="🏠"
+                class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-lg" />
             </div>
             <div class="col-span-3">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Concepto</label>
-              <input id="bfix-name" type="text" required placeholder="Ej. Hipoteca, Luz, Agua..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <input id="bfix-name" type="text" required placeholder="Ej. Hipoteca, Luz, Agua..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Importe mensual (€)</label>
-              <input id="bfix-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="0,00"
+              <input id="bfix-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required
+                placeholder="0,00"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Día de cargo</label>
-              <input id="bfix-day" type="number" min="1" max="28" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+              <input id="bfix-day" type="number" min="1" max="28" value="1"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Mes de inicio</label>
-              <input id="bfix-start" type="month" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+              <input id="bfix-start" type="month" required
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Categoría</label>
-              <select id="bfix-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+              <select id="bfix-cat"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
             </div>
           </div>
-          <label class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
+          <label
+            class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
             <input id="bfix-active" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
             <span>Activo (cargar automáticamente cada mes en Movimientos)</span>
           </label>
           <div class="flex gap-2 pt-1">
-            <button type="button" id="btn-bfix-del" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
-            <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold">Guardar gasto fijo</button>
+            <button type="button" id="btn-bfix-del"
+              class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
+            <button type="submit"
+              class="flex-1 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold">Guardar
+              gasto fijo</button>
           </div>
         </form>
       </div>
@@ -2113,27 +2294,34 @@
   <!-- Modal Préstamo Bancario -->
   <div id="modal-bank-loan" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
     <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-bank-loan">
-      <div class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
-        <div class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div
+        class="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div
+          class="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h3 id="modal-bloan-title" class="text-base font-extrabold">Nuevo préstamo</h3>
-          <button type="button" data-close="modal-bank-loan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+          <button type="button" data-close="modal-bank-loan"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <form id="form-bank-loan" class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
+        <form id="form-bank-loan"
+          class="flex-1 overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
           <input type="hidden" id="bloan-id" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Nombre del préstamo</label>
-              <input id="bloan-name" type="text" required placeholder="Ej. Préstamo coche, Reforma..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <input id="bloan-name" type="text" required placeholder="Ej. Préstamo coche, Reforma..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Entidad (opcional)</label>
-              <input id="bloan-entity" type="text" placeholder="Ej. Caixa, BBVA..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <input id="bloan-entity" type="text" placeholder="Ej. Caixa, BBVA..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Cuota mensual (€)</label>
-              <input id="bloan-monthly" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="250,00"
+              <input id="bloan-monthly" type="number" step="0.01" min="0.01" inputmode="decimal" required
+                placeholder="250,00"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
             </div>
             <div>
@@ -2145,33 +2333,42 @@
           <div class="grid grid-cols-2 gap-3">
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha de inicio</label>
-              <input id="bloan-start" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+              <input id="bloan-start" type="date" required
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Fecha de finalización</label>
-              <input id="bloan-end" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+              <input id="bloan-end" type="date" required
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Día de cargo</label>
-              <input id="bloan-day" type="number" min="1" max="28" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
+              <input id="bloan-day" type="number" min="1" max="28" value="1"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-slate-500 mb-1">Categoría</label>
-              <select id="bloan-cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+              <select id="bloan-cat"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
             </div>
           </div>
-          <div id="bloan-preview" class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+          <div id="bloan-preview"
+            class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-900 dark:text-indigo-200">
             Introduce cuota y fechas para calcular el pendiente restante.
           </div>
-          <label class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
+          <label
+            class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
             <input id="bloan-autocharge" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
             <span>Cargar cuotas automáticamente en Gastos del mes hasta finalizar</span>
           </label>
           <div class="flex gap-2 pt-1">
-            <button type="button" id="btn-bloan-del" class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
-            <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Guardar préstamo</button>
+            <button type="button" id="btn-bloan-del"
+              class="hidden px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Eliminar</button>
+            <button type="submit"
+              class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Guardar
+              préstamo</button>
           </div>
         </form>
       </div>
@@ -2934,6 +3131,17 @@
     }
 
     // --- Render Resumen ---
+    function getPayrollCycleBounds(refDate = todayISO(), payDay = 29) {
+      const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(refDate || '')) ? String(refDate) : todayISO();
+      const ym = clean.slice(0, 7);
+      const day = Number(clean.slice(8, 10)) || 1;
+      const startYM = day >= payDay ? ym : addMonthsYM(ym, -1);
+      const endYM = addMonthsYM(startYM, 1);
+      const startDate = `${startYM}-${String(clampDayInMonth(startYM, payDay)).padStart(2, '0')}`;
+      const endDate = `${endYM}-${String(clampDayInMonth(endYM, payDay - 1)).padStart(2, '0')}`;
+      return { startDate, endDate };
+    }
+
     function renderResumen() {
       const mk = monthKey();
       document.getElementById('res-month-label').textContent = fmtMonth(mk);
@@ -2942,14 +3150,31 @@
       const exp = round2(monthTx.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
       const savMonth = round2(monthTx.filter(t => t.type === 'ahorro').reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
       const totalSaved = round2(state.goals.reduce((s, g) => s + Math.max(0, getGoalSaved(g.id)), 0));
-      const histNet = round2(state.transactions.reduce((s, t) => {
-        if (t.type === 'ingreso') return s + Number(t.amount);
-        if (t.type === 'gasto') return s - Number(t.amount);
-        return s;
-      }, 0));
+      const histInc = round2(state.transactions.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
+      const histExp = round2(state.transactions.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
+      const histNet = round2(histInc - histExp);
+
+      const payBounds = getPayrollCycleBounds(todayISO(), 29);
+      const payTx = state.transactions.filter(t => (t.date || '') >= payBounds.startDate && (t.date || '') <= payBounds.endDate);
+      const payInc = round2(payTx.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
+      const payExp = round2(payTx.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
+      const payNet = round2(payInc - payExp);
+      const fmtShortDay = (iso) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
 
       document.getElementById('res-hero-savings').textContent = fmtMoney(totalSaved);
       document.getElementById('res-hero-net').textContent = `Balance neto histórico: ${fmtMoney(histNet)}`;
+      document.getElementById('res-global-inc').textContent = fmtMoney(histInc);
+      document.getElementById('res-global-exp').textContent = fmtMoney(histExp);
+      const gNetEl = document.getElementById('res-global-net');
+      gNetEl.textContent = `${histNet >= 0 ? '+' : ''}${fmtMoney(histNet)}`;
+      gNetEl.className = `text-sm font-extrabold tabular-nums ${histNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
+
+      document.getElementById('res-payroll-range').textContent = `${fmtShortDay(payBounds.startDate)} – ${fmtShortDay(payBounds.endDate)}`;
+      document.getElementById('res-pay-inc').textContent = fmtMoney(payInc);
+      document.getElementById('res-pay-exp').textContent = fmtMoney(payExp);
+      const pNetEl = document.getElementById('res-pay-net');
+      pNetEl.textContent = `${payNet >= 0 ? '+' : ''}${fmtMoney(payNet)}`;
+      pNetEl.className = `text-sm font-extrabold tabular-nums ${payNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
       document.getElementById('kpi-income').textContent = fmtMoney(inc);
       document.getElementById('kpi-expense').textContent = fmtMoney(exp);
       const rate = inc > 0 ? Math.round(((inc - exp) / inc) * 100) : 0;
@@ -4765,10 +4990,15 @@
         const tx = state.transactions.find(t => t.id === p.linkedTxId);
         if (!tx) return;
         const targetDate = getEciChargeDate(p.date);
-        const targetNote = `ECI: ${p.desc} (compra ${fmtDate(p.date)})`;
-        if (tx.date !== targetDate || tx.note !== targetNote) {
+        const isAbono = p.kind === 'abono';
+        const targetType = isAbono ? 'ingreso' : 'gasto';
+        const targetNote = isAbono
+          ? `ECI Abono: ${p.desc} (devolución ${fmtDate(p.date)})`
+          : `ECI: ${p.desc} (compra ${fmtDate(p.date)})`;
+        if (tx.date !== targetDate || tx.note !== targetNote || tx.type !== targetType) {
           tx.date = targetDate;
           tx.note = targetNote;
+          tx.type = targetType;
           touchItem(tx);
           changed = true;
         }
@@ -4874,13 +5104,14 @@
       const prevCycle = getEciCycleBounds(addMonthsYM(curCycle.startYM, -1));
       const limit = Number(state.settings.eciLimit ?? 657) || 0;
 
+      const signedEciAmt = (p) => (p.kind === 'abono' ? -Number(p.amount) : Number(p.amount));
       const curPurchases = (state.eciPurchases || []).filter(p => (p.date || '') >= curCycle.startDate && (p.date || '') <= curCycle.endDate);
-      const curDaily = round2(curPurchases.reduce((s, p) => s + Number(p.amount), 0));
+      const curDaily = round2(curPurchases.reduce((s, p) => s + signedEciAmt(p), 0));
       const curInst = getEciInstallmentsInRange(curCycle.startDate, curCycle.endDate);
       const curTotal = round2(curDaily + curInst);
 
       const prevPurchases = (state.eciPurchases || []).filter(p => (p.date || '') >= prevCycle.startDate && (p.date || '') <= prevCycle.endDate);
-      const prevDaily = round2(prevPurchases.reduce((s, p) => s + Number(p.amount), 0));
+      const prevDaily = round2(prevPurchases.reduce((s, p) => s + signedEciAmt(p), 0));
       const prevInst = getEciInstallmentsInRange(prevCycle.startDate, prevCycle.endDate);
       const prevTotal = round2(prevDaily + prevInst);
 
@@ -4978,21 +5209,22 @@
           return (p.date || '') >= b.startDate && (p.date || '') <= b.endDate;
         })
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const sumP = round2(filteredPurchases.reduce((s, p) => s + Number(p.amount), 0));
-      document.getElementById('eci-compras-sum').textContent = `Total compras: ${fmtMoney(sumP)}`;
+      const sumP = round2(filteredPurchases.reduce((s, p) => s + (p.kind === 'abono' ? -Number(p.amount) : Number(p.amount)), 0));
+      document.getElementById('eci-compras-sum').textContent = `Neto compras/abonos: ${fmtMoney(sumP)}`;
       const pListEl = document.getElementById('eci-purchases-list');
       pListEl.innerHTML = filteredPurchases.length ? filteredPurchases.map(p => {
         const cat = getCat(p.categoryId);
+        const isAbono = p.kind === 'abono';
         return `
           <button type="button" data-edit-eci-p="${p.id}" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-lg shrink-0">${esc(cat.emoji)}</span>
+              <span class="w-10 h-10 rounded-xl ${isAbono ? 'bg-emerald-100 dark:bg-emerald-900/60' : 'bg-emerald-50 dark:bg-emerald-950/50'} flex items-center justify-center text-lg shrink-0">${isAbono ? '↩️' : esc(cat.emoji)}</span>
               <div class="min-w-0">
-                <p class="text-sm font-bold truncate">${esc(p.desc)}</p>
+                <p class="text-sm font-bold truncate">${isAbono ? '<span class="text-emerald-600 dark:text-emerald-400 mr-1">[Abono]</span>' : ''}${esc(p.desc)}</p>
                 <p class="text-[11px] text-slate-500 truncate">${esc(cat.name)} · ${fmtDate(p.date)}${p.linkedTxId ? ` · Cargo ${fmtDate(getEciChargeDate(p.date))}` : ''}</p>
               </div>
             </div>
-            <span class="text-sm font-extrabold tabular-nums text-rose-500 dark:text-rose-400 shrink-0">−${fmtMoney(p.amount)}</span>
+            <span class="text-sm font-extrabold tabular-nums ${isAbono ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'} shrink-0">${isAbono ? '+' : '−'}${fmtMoney(p.amount)}</span>
           </button>`;
       }).join('') : `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No hay compras diarias ECI en este período.</div>`;
       pListEl.querySelectorAll('[data-edit-eci-p]').forEach(b => {
@@ -5065,13 +5297,23 @@
       });
     }
 
+    function updateEciPurchaseKindUI() {
+      const kind = document.getElementById('eci-p-kind').value || 'compra';
+      document.querySelectorAll('.eci-p-kind-tab').forEach(b => {
+        const active = b.dataset.eciPKind === kind;
+        b.className = `eci-p-kind-tab py-2 rounded-lg text-xs font-bold transition ${active ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-500'}`;
+      });
+    }
+
     function openEciConfirmModal(purchase = null, pending = null) {
       const item = purchase || pending;
       document.getElementById('modal-eci-p-title').textContent = pending
         ? 'Confirmar compra capturada ECI'
-        : (purchase ? 'Editar compra Tarjeta ECI' : 'Nueva compra Tarjeta ECI');
+        : (purchase ? 'Editar movimiento Tarjeta ECI' : 'Nueva compra o abono ECI');
       document.getElementById('eci-p-id').value = purchase ? purchase.id : '';
       document.getElementById('eci-p-pending-id').value = pending ? pending.id : '';
+      document.getElementById('eci-p-kind').value = purchase?.kind || 'compra';
+      updateEciPurchaseKindUI();
       document.getElementById('eci-p-captured-banner').classList.toggle('hidden', !pending);
       document.getElementById('eci-p-amount').value = item ? item.amount : '';
       document.getElementById('eci-p-desc').value = item ? item.desc : '';
@@ -5186,6 +5428,10 @@
     }
 
     // Eventos Tarjeta ECI
+    document.querySelectorAll('.eci-p-kind-tab').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('eci-p-kind').value = b.dataset.eciPKind;
+      updateEciPurchaseKindUI();
+    }));
     document.getElementById('btn-eci-new-purchase').addEventListener('click', () => openEciConfirmModal());
     document.getElementById('btn-eci-new-plan').addEventListener('click', () => openEciPlanModal());
     document.getElementById('btn-eci-edit-limit').addEventListener('click', () => {
@@ -5277,13 +5523,15 @@
       const prev = id ? state.eciPurchases.find(x => x.id === id) : null;
       const amount = round2(parseDec(document.getElementById('eci-p-amount').value));
       if (amount <= 0) return showToast('Introduce un importe válido', 'warn');
-      const desc = document.getElementById('eci-p-desc').value.trim() || 'Compra ECI';
+      const desc = document.getElementById('eci-p-desc').value.trim() || (document.getElementById('eci-p-kind').value === 'abono' ? 'Abono ECI' : 'Compra ECI');
+      const kind = document.getElementById('eci-p-kind').value || 'compra';
       const date = document.getElementById('eci-p-date').value || todayISO();
       const note = document.getElementById('eci-p-note').value.trim();
       const linkChecked = document.getElementById('eci-p-link').checked;
 
       const obj = touchItem({
         id: id || uid('ecip'),
+        kind,
         desc,
         amount,
         date,
@@ -5294,9 +5542,14 @@
 
       if (linkChecked) {
         const chargeDate = getEciChargeDate(date);
-        const txNote = `ECI: ${desc} (compra ${fmtDate(date)})`;
+        const isAbono = kind === 'abono';
+        const txType = isAbono ? 'ingreso' : 'gasto';
+        const txNote = isAbono
+          ? `ECI Abono: ${desc} (devolución ${fmtDate(date)})`
+          : `ECI: ${desc} (compra ${fmtDate(date)})`;
         const existingTx = obj.linkedTxId ? state.transactions.find(t => t.id === obj.linkedTxId) : null;
         if (existingTx) {
+          existingTx.type = txType;
           existingTx.amount = amount;
           existingTx.date = chargeDate;
           existingTx.categoryId = eciSelectedCat;
@@ -5305,7 +5558,7 @@
         } else {
           const ptx = touchItem({
             id: uid('tx'),
-            type: 'gasto',
+            type: txType,
             amount,
             categoryId: eciSelectedCat,
             date: chargeDate,
