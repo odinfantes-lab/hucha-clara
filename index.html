@@ -469,7 +469,10 @@
 
           <div
             class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-            <h3 class="text-sm font-bold mb-3">Evolución del ahorro acumulado</h3>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+              <h3 class="text-sm font-bold">Evolución del ahorro acumulado</h3>
+              <span id="res-savings-note" class="text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
+            </div>
             <div class="relative w-full h-56 sm:h-64">
               <canvas id="chart-res-savings"></canvas>
             </div>
@@ -1551,6 +1554,10 @@
               <button type="button" data-save-dir="retiro"
                 class="tx-savedir-btn py-2 rounded-xl text-xs font-bold border transition">− Retirar de hucha</button>
             </div>
+            <label class="mt-2.5 flex items-center gap-2 p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 text-xs font-semibold text-indigo-900 dark:text-indigo-200 cursor-pointer">
+              <input id="tx-is-initial" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
+              <span>Ahorro previo (no contar como ahorro mensual en gráficos)</span>
+            </label>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Importe</label>
@@ -3131,6 +3138,13 @@
     }
 
     // --- Render Resumen ---
+    function isInitialSavingTx(t) {
+      if (!t || t.type !== 'ahorro') return false;
+      if (t.isInitialSaving) return true;
+      const note = String(t.note || '').toLowerCase();
+      return note.includes('ahorro previo') || (Math.abs(Number(t.amount) - 7636.99) < 0.01 && note.includes('previo'));
+    }
+
     function getPayrollCycleBounds(refDate = todayISO(), payDay = 29) {
       const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(refDate || '')) ? String(refDate) : todayISO();
       const ym = clean.slice(0, 7);
@@ -3148,7 +3162,7 @@
       const monthTx = state.transactions.filter(t => (t.date || '').startsWith(mk));
       const inc = round2(monthTx.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
       const exp = round2(monthTx.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
-      const savMonth = round2(monthTx.filter(t => t.type === 'ahorro').reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
+      const savMonth = round2(monthTx.filter(t => t.type === 'ahorro' && !isInitialSavingTx(t)).reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
       const totalSaved = round2(state.goals.reduce((s, g) => s + Math.max(0, getGoalSaved(g.id)), 0));
       const histInc = round2(state.transactions.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
       const histExp = round2(state.transactions.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
@@ -3264,7 +3278,7 @@
       for (let i = 5; i >= 0; i--) months.push(monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
       const incs = months.map(m => round2(state.transactions.filter(t => t.type === 'ingreso' && (t.date || '').startsWith(m)).reduce((s, t) => s + Number(t.amount), 0)));
       const exps = months.map(m => round2(state.transactions.filter(t => t.type === 'gasto' && (t.date || '').startsWith(m)).reduce((s, t) => s + Number(t.amount), 0)));
-      const savs = months.map(m => round2(state.transactions.filter(t => t.type === 'ahorro' && (t.date || '').startsWith(m)).reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0)));
+      const savs = months.map(m => round2(state.transactions.filter(t => t.type === 'ahorro' && !isInitialSavingTx(t) && (t.date || '').startsWith(m)).reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0)));
       makeChart('resHist', 'chart-res-history', {
         type: 'bar',
         data: {
@@ -3272,36 +3286,58 @@
           datasets: [
             { label: 'Ingresos', data: incs, backgroundColor: '#10B981', borderRadius: 6 },
             { label: 'Gastos', data: exps, backgroundColor: '#F43F5E', borderRadius: 6 },
-            { label: 'Ahorro', data: savs, backgroundColor: '#4F46E5', borderRadius: 6 }
+            { label: 'Ahorro mensual', data: savs, backgroundColor: '#4F46E5', borderRadius: 6 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 12, font: { size: 11 } } } }, scales: { x: { ticks: { color: c.text } }, y: { grid: { color: c.grid }, ticks: { color: c.text } } } }
       });
 
-      const savingsHistory = months.map(month => round2(state.goals.reduce((total, goal) => {
+      const initialBase = round2(state.transactions
+        .filter(t => isInitialSavingTx(t))
+        .reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
+      const savNoteEl = document.getElementById('res-savings-note');
+      if (savNoteEl) {
+        savNoteEl.textContent = initialBase > 0
+          ? `Base previa: ${fmtMoney(initialBase)} (no imputada a un mes concreto)`
+          : '';
+      }
+      const monthlySavingsOnly = months.map(month => round2(state.goals.reduce((total, goal) => {
         const saved = state.transactions
-          .filter(t => t.type === 'ahorro' && t.goalId === goal.id && (t.date || '').slice(0, 7) <= month)
+          .filter(t => t.type === 'ahorro' && !isInitialSavingTx(t) && t.goalId === goal.id && (t.date || '').slice(0, 7) <= month)
           .reduce((sum, t) => sum + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0);
         return total + Math.max(0, saved);
       }, 0)));
+      const savingsDatasets = [{
+        label: initialBase > 0 ? 'Ahorro generado (sin ahorro previo)' : 'Ahorro acumulado',
+        data: monthlySavingsOnly,
+        borderColor: '#4F46E5',
+        backgroundColor: 'rgba(79,70,229,0.12)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 3
+      }];
+      if (initialBase > 0) {
+        savingsDatasets.push({
+          label: 'Total con ahorro previo',
+          data: monthlySavingsOnly.map(v => round2(v + initialBase)),
+          borderColor: '#10B981',
+          borderDash: [5, 5],
+          backgroundColor: 'transparent',
+          fill: false,
+          tension: 0.3,
+          pointRadius: 3
+        });
+      }
       makeChart('resSavings', 'chart-res-savings', {
         type: 'line',
         data: {
           labels: months.map(m => `${m.slice(5)}/${m.slice(2, 4)}`),
-          datasets: [{
-            label: 'Ahorro acumulado',
-            data: savingsHistory,
-            borderColor: '#4F46E5',
-            backgroundColor: 'rgba(79,70,229,0.12)',
-            fill: true,
-            tension: 0.3,
-            pointRadius: 3
-          }]
+          datasets: savingsDatasets
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          plugins: { legend: { display: initialBase > 0, position: 'bottom', labels: { color: c.text, boxWidth: 12, font: { size: 11 } } } },
           scales: {
             x: { ticks: { color: c.text }, grid: { display: false } },
             y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.text } }
@@ -4151,6 +4187,7 @@
       document.getElementById('btn-tx-del').classList.toggle('hidden', !tx);
       txModalType = tx ? tx.type : (forceType || 'gasto');
       txSaveDir = tx ? (tx.saveDir || 'aporte') : forceDir;
+      document.getElementById('tx-is-initial').checked = tx ? isInitialSavingTx(tx) : false;
       txSelectedCat = tx?.categoryId || prefill?.categoryId || state.categories.find(c => c.type === txModalType)?.id || state.categories[0]?.id;
       const gSel = document.getElementById('tx-goal');
       gSel.innerHTML = state.goals.map(g => `<option value="${g.id}">${esc(g.emoji)} ${esc(g.name)}</option>`).join('');
@@ -4378,7 +4415,8 @@
         note: document.getElementById('tx-note').value.trim(),
         categoryId: txModalType === 'ahorro' ? '' : txSelectedCat,
         goalId,
-        saveDir: txModalType === 'ahorro' ? txSaveDir : ''
+        saveDir: txModalType === 'ahorro' ? txSaveDir : '',
+        isInitialSaving: txModalType === 'ahorro' && document.getElementById('tx-is-initial').checked
       });
       const idx = state.transactions.findIndex(t => t.id === obj.id);
       if (idx >= 0) state.transactions[idx] = obj; else state.transactions.unshift(obj);
