@@ -315,44 +315,6 @@
             </div>
           </div>
 
-          <!-- Posición global y último tramo nómina -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div
-              class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Posición global (histórico)</h3>
-                <span id="res-global-net" class="text-sm font-extrabold tabular-nums">0,00 €</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5">
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Ingresos totales</p>
-                  <p id="res-global-inc" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">0,00 €</p>
-                </div>
-                <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 p-2.5">
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Gastos totales</p>
-                  <p id="res-global-exp" class="text-base font-extrabold text-rose-500 dark:text-rose-400 tabular-nums mt-0.5">0,00 €</p>
-                </div>
-              </div>
-            </div>
-            <div
-              class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Tramo nómina (<span id="res-payroll-range">29 → 28</span>)</h3>
-                <span id="res-pay-net" class="text-sm font-extrabold tabular-nums">0,00 €</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5">
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Ingresos tramo</p>
-                  <p id="res-pay-inc" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">0,00 €</p>
-                </div>
-                <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 p-2.5">
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Gastos tramo</p>
-                  <p id="res-pay-exp" class="text-base font-extrabold text-rose-500 dark:text-rose-400 tabular-nums mt-0.5">0,00 €</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- Situación real: Ahorro vs Deuda (Banco + ECI) -->
           <div
             class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
@@ -972,33 +934,42 @@
             <div class="space-y-4">
               <!-- Cabecera detalle -->
               <div
-                class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-2.5">
-                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                    <button type="button" id="btn-grp-back"
-                      class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold shrink-0">←
-                      Volver</button>
-                    <div class="min-w-0">
-                      <h3 id="gd-title" class="text-base sm:text-lg font-extrabold truncate"></h3>
-                      <p id="gd-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+                class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div id="gd-cover-wrap" class="hidden relative w-full h-32 sm:h-40 bg-slate-100 dark:bg-slate-800">
+                  <img id="gd-cover-img" src="" alt="Foto del grupo" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent"></div>
+                </div>
+                <div class="p-4 space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <button type="button" id="btn-grp-back"
+                        class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold shrink-0">←
+                        Volver</button>
+                      <div class="min-w-0">
+                        <h3 id="gd-title" class="text-base sm:text-lg font-extrabold truncate"></h3>
+                        <p id="gd-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <input id="gd-photo-input" type="file" accept="image/*" class="hidden" />
+                      <button type="button" id="btn-grp-photo" title="Foto de portada"
+                        class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">📷</button>
+                      <button type="button" id="btn-grp-share"
+                        class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">Compartir</button>
+                      <button type="button" id="btn-grp-add-tx"
+                        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+
+                        Gasto</button>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="btn-grp-share"
-                      class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">Compartir</button>
-                    <button type="button" id="btn-grp-add-tx"
-                      class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+
-                      Gasto</button>
+                  <!-- Sub-pestañas tipo pill -->
+                  <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button type="button" data-grp-tab="gastos"
+                      class="grp-tab-btn py-2 rounded-lg text-xs font-bold transition">Gastos</button>
+                    <button type="button" data-grp-tab="saldos"
+                      class="grp-tab-btn py-2 rounded-lg text-xs font-bold transition">Saldos</button>
+                    <button type="button" data-grp-tab="ajustes"
+                      class="grp-tab-btn py-2 rounded-lg text-xs font-bold transition">Grupo</button>
                   </div>
-                </div>
-                <!-- Sub-pestañas tipo pill -->
-                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-                  <button type="button" data-grp-tab="gastos"
-                    class="grp-tab-btn py-2 rounded-lg text-xs font-bold transition">Gastos</button>
-                  <button type="button" data-grp-tab="saldos"
-                    class="grp-tab-btn py-2 rounded-lg text-xs font-bold transition">Saldos</button>
-                  <button type="button" data-grp-tab="ajustes"
-                    class="grp-tab-btn py-2 rounded-lg text-xs font-bold transition">Grupo</button>
                 </div>
               </div>
 
@@ -1072,6 +1043,8 @@
                   </div>
 
                   <div class="border-t border-slate-100 dark:border-slate-800 pt-4 flex flex-wrap gap-2">
+                    <button type="button" id="btn-gd-remove-photo"
+                      class="hidden px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Quitar foto</button>
                     <button type="button" id="btn-gd-archive"
                       class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Archivar</button>
                     <button type="button" id="btn-gd-export-json"
@@ -3209,17 +3182,6 @@
       return note.includes('ahorro previo') || (Math.abs(Number(t.amount) - 7636.99) < 0.01 && note.includes('previo'));
     }
 
-    function getPayrollCycleBounds(refDate = todayISO(), payDay = 29) {
-      const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(refDate || '')) ? String(refDate) : todayISO();
-      const ym = clean.slice(0, 7);
-      const day = Number(clean.slice(8, 10)) || 1;
-      const startYM = day >= payDay ? ym : addMonthsYM(ym, -1);
-      const endYM = addMonthsYM(startYM, 1);
-      const startDate = `${startYM}-${String(clampDayInMonth(startYM, payDay)).padStart(2, '0')}`;
-      const endDate = `${endYM}-${String(clampDayInMonth(endYM, payDay - 1)).padStart(2, '0')}`;
-      return { startDate, endDate };
-    }
-
     function renderResumen() {
       const mk = monthKey();
       document.getElementById('res-month-label').textContent = fmtMonth(mk);
@@ -3228,31 +3190,14 @@
       const exp = round2(monthTx.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
       const savMonth = round2(monthTx.filter(t => t.type === 'ahorro' && !isInitialSavingTx(t)).reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
       const totalSaved = round2(state.goals.reduce((s, g) => s + Math.max(0, getGoalSaved(g.id)), 0));
-      const histInc = round2(state.transactions.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
-      const histExp = round2(state.transactions.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
-      const histNet = round2(histInc - histExp);
-
-      const payBounds = getPayrollCycleBounds(todayISO(), 29);
-      const payTx = state.transactions.filter(t => (t.date || '') >= payBounds.startDate && (t.date || '') <= payBounds.endDate);
-      const payInc = round2(payTx.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
-      const payExp = round2(payTx.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
-      const payNet = round2(payInc - payExp);
-      const fmtShortDay = (iso) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
+      const histNet = round2(state.transactions.reduce((s, t) => {
+        if (t.type === 'ingreso') return s + Number(t.amount);
+        if (t.type === 'gasto') return s - Number(t.amount);
+        return s;
+      }, 0));
 
       document.getElementById('res-hero-savings').textContent = fmtMoney(totalSaved);
       document.getElementById('res-hero-net').textContent = `Balance neto histórico: ${fmtMoney(histNet)}`;
-      document.getElementById('res-global-inc').textContent = fmtMoney(histInc);
-      document.getElementById('res-global-exp').textContent = fmtMoney(histExp);
-      const gNetEl = document.getElementById('res-global-net');
-      gNetEl.textContent = `${histNet >= 0 ? '+' : ''}${fmtMoney(histNet)}`;
-      gNetEl.className = `text-sm font-extrabold tabular-nums ${histNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
-
-      document.getElementById('res-payroll-range').textContent = `${fmtShortDay(payBounds.startDate)} – ${fmtShortDay(payBounds.endDate)}`;
-      document.getElementById('res-pay-inc').textContent = fmtMoney(payInc);
-      document.getElementById('res-pay-exp').textContent = fmtMoney(payExp);
-      const pNetEl = document.getElementById('res-pay-net');
-      pNetEl.textContent = `${payNet >= 0 ? '+' : ''}${fmtMoney(payNet)}`;
-      pNetEl.className = `text-sm font-extrabold tabular-nums ${payNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`;
       document.getElementById('kpi-income').textContent = fmtMoney(inc);
       document.getElementById('kpi-expense').textContent = fmtMoney(exp);
       const rate = inc > 0 ? Math.round(((inc - exp) / inc) * 100) : 0;
@@ -3667,20 +3612,23 @@
         const me = bal['Yo'] ?? bal[g.members[0]] ?? 0;
         const tot = round2((g.expenses || []).filter(e => e.kind !== 'reembolso').reduce((s, e) => s + Number(e.amount), 0));
         return `
-          <button type="button" data-open-grp="${g.id}" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 p-4 shadow-sm space-y-3 transition">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-xl shrink-0">${esc(g.emoji || '✈️')}</span>
-                <div class="min-w-0">
-                  <p class="text-sm font-bold truncate">${esc(g.name)}</p>
-                  <p class="text-[11px] text-slate-500">${g.members.length} personas · ${g.currency}</p>
+          <button type="button" data-open-grp="${g.id}" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm overflow-hidden transition">
+            ${g.coverImage ? `<div class="w-full h-24 bg-slate-100 dark:bg-slate-800"><img src="${g.coverImage}" alt="" class="w-full h-full object-cover" /></div>` : ''}
+            <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-xl shrink-0">${esc(g.emoji || '✈️')}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold truncate">${esc(g.name)}</p>
+                    <p class="text-[11px] text-slate-500">${g.members.length} personas · ${g.currency}</p>
+                  </div>
                 </div>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${g.type === 'viaje' ? 'Viaje' : 'Diario'}</span>
               </div>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${g.type === 'viaje' ? 'Viaje' : 'Diario'}</span>
-            </div>
-            <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
-              <span class="text-slate-500 tabular-nums">Total: <strong class="text-slate-800 dark:text-slate-200">${fmtMoney(tot, g.currency)}</strong></span>
-              <span class="font-extrabold tabular-nums ${me >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${me >= 0 ? '+' : ''}${fmtMoney(me, g.currency)}</span>
+              <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 tabular-nums">Total: <strong class="text-slate-800 dark:text-slate-200">${fmtMoney(tot, g.currency)}</strong></span>
+                <span class="font-extrabold tabular-nums ${me >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${me >= 0 ? '+' : ''}${fmtMoney(me, g.currency)}</span>
+              </div>
             </div>
           </button>`;
       }).join('') : `<div class="col-span-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No hay grupos en esta vista.</div>`;
@@ -3689,6 +3637,18 @@
 
     function renderGroupDetail(g) {
       const tot = round2((g.expenses || []).filter(e => e.kind !== 'reembolso').reduce((s, e) => s + Number(e.amount), 0));
+      const coverWrap = document.getElementById('gd-cover-wrap');
+      const coverImg = document.getElementById('gd-cover-img');
+      const remPhotoBtn = document.getElementById('btn-gd-remove-photo');
+      if (g.coverImage) {
+        coverImg.src = g.coverImage;
+        coverWrap.classList.remove('hidden');
+        if (remPhotoBtn) remPhotoBtn.classList.remove('hidden');
+      } else {
+        coverImg.src = '';
+        coverWrap.classList.add('hidden');
+        if (remPhotoBtn) remPhotoBtn.classList.add('hidden');
+      }
       document.getElementById('gd-title').textContent = `${g.emoji || '✈️'} ${g.name}`;
       document.getElementById('gd-subtitle').textContent = `${g.members.length} participantes · Total ${fmtMoney(tot, g.currency)}`;
       document.querySelectorAll('.grp-tab-btn').forEach(btn => {
@@ -4714,6 +4674,51 @@
         showToast('Resumen copiado');
       }
     });
+    function compressGroupImage(file, maxSide = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+        img.src = url;
+      });
+    }
+
+    document.getElementById('btn-grp-photo').addEventListener('click', () => {
+      document.getElementById('gd-photo-input').click();
+    });
+    document.getElementById('gd-photo-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      const g = state.groups.find(x => x.id === activeGroupId);
+      if (!file || !g) return;
+      try {
+        g.coverImage = await compressGroupImage(file);
+        touchItem(g);
+        saveState('Foto de portada actualizada');
+      } catch (_) {
+        showToast('No se pudo procesar la imagen', 'warn');
+      }
+    });
+    document.getElementById('btn-gd-remove-photo').addEventListener('click', () => {
+      const g = state.groups.find(x => x.id === activeGroupId);
+      if (!g) return;
+      g.coverImage = '';
+      touchItem(g);
+      saveState('Foto de portada eliminada');
+    });
+
     document.getElementById('btn-gd-save').addEventListener('click', () => {
       const g = state.groups.find(x => x.id === activeGroupId); if (!g) return;
       g.name = document.getElementById('gd-edit-name').value.trim() || g.name;
