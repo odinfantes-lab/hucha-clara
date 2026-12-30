@@ -4753,6 +4753,29 @@
       return getEciCycleBounds(startYM);
     }
 
+    function getEciChargeDate(purchaseDate) {
+      const c = getEciCycleForDate(purchaseDate);
+      return `${c.endYM}-25`;
+    }
+
+    function syncEciLinkedTxDates() {
+      let changed = false;
+      (state.eciPurchases || []).forEach(p => {
+        if (!p?.linkedTxId) return;
+        const tx = state.transactions.find(t => t.id === p.linkedTxId);
+        if (!tx) return;
+        const targetDate = getEciChargeDate(p.date);
+        const targetNote = `ECI: ${p.desc} (compra ${fmtDate(p.date)})`;
+        if (tx.date !== targetDate || tx.note !== targetNote) {
+          tx.date = targetDate;
+          tx.note = targetNote;
+          touchItem(tx);
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
     function fmtEciCycleLabel(startYM) {
       const b = getEciCycleBounds(startYM);
       const fmtShort = (iso) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(iso + 'T12:00:00'));
@@ -4884,11 +4907,11 @@
 
       // Dos etiquetas lado a lado: Recibo cerrado anterior y Plazo actual
       document.getElementById('eci-prev-total').textContent = fmtMoney(prevTotal);
-      document.getElementById('eci-prev-range').textContent = prevRangeText;
+      document.getElementById('eci-prev-range').textContent = `${prevRangeText} · Cargo ${fmtDate(prevCycle.endYM + '-25')}`;
       document.getElementById('eci-prev-detail').textContent = `Compras: ${fmtMoney(prevDaily)} · Plazos: ${fmtMoney(prevInst)}`;
 
       document.getElementById('eci-cur-total').textContent = fmtMoney(curTotal);
-      document.getElementById('eci-cur-range').textContent = curRangeText;
+      document.getElementById('eci-cur-range').textContent = `${curRangeText} · Cargo ${fmtDate(curCycle.endYM + '-25')}`;
       document.getElementById('eci-cur-detail').textContent = `Compras: ${fmtMoney(curDaily)} · Plazos: ${fmtMoney(curInst)}`;
 
       // Pendientes de confirmar
@@ -4966,7 +4989,7 @@
               <span class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-lg shrink-0">${esc(cat.emoji)}</span>
               <div class="min-w-0">
                 <p class="text-sm font-bold truncate">${esc(p.desc)}</p>
-                <p class="text-[11px] text-slate-500 truncate">${esc(cat.name)} · ${fmtDate(p.date)}${p.linkedTxId ? ' · En gastos' : ''}</p>
+                <p class="text-[11px] text-slate-500 truncate">${esc(cat.name)} · ${fmtDate(p.date)}${p.linkedTxId ? ` · Cargo ${fmtDate(getEciChargeDate(p.date))}` : ''}</p>
               </div>
             </div>
             <span class="text-sm font-extrabold tabular-nums text-rose-500 dark:text-rose-400 shrink-0">−${fmtMoney(p.amount)}</span>
@@ -5270,12 +5293,14 @@
       });
 
       if (linkChecked) {
+        const chargeDate = getEciChargeDate(date);
+        const txNote = `ECI: ${desc} (compra ${fmtDate(date)})`;
         const existingTx = obj.linkedTxId ? state.transactions.find(t => t.id === obj.linkedTxId) : null;
         if (existingTx) {
           existingTx.amount = amount;
-          existingTx.date = date;
+          existingTx.date = chargeDate;
           existingTx.categoryId = eciSelectedCat;
-          existingTx.note = `ECI: ${desc}`;
+          existingTx.note = txNote;
           touchItem(existingTx);
         } else {
           const ptx = touchItem({
@@ -5283,8 +5308,8 @@
             type: 'gasto',
             amount,
             categoryId: eciSelectedCat,
-            date,
-            note: `ECI: ${desc}`,
+            date: chargeDate,
+            note: txNote,
             sourceTag: 'Tarjeta ECI'
           });
           state.transactions.unshift(ptx);
@@ -5760,7 +5785,7 @@
 
     // --- Arranque ---
     if (localStorage.getItem(THEME_KEY) === 'dark') document.documentElement.classList.add('dark');
-    if (ensureEciInstallmentTransactions() || ensureBankTransactions()) persistLocal();
+    if (ensureEciInstallmentTransactions() || syncEciLinkedTxDates() || ensureBankTransactions()) persistLocal();
     applyThemeIcons();
     switchView('resumen');
     updateSyncUI();
