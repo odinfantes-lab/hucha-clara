@@ -3926,16 +3926,16 @@
     }
 
     // --- Modales: Movimiento ---
-    function openTxModal(tx = null, forceType = null, forceGoal = null, forceDir = 'aporte') {
-      document.getElementById('modal-tx-title').textContent = tx ? 'Editar movimiento' : 'Nuevo movimiento';
+    function openTxModal(tx = null, forceType = null, forceGoal = null, forceDir = 'aporte', prefill = null) {
+      document.getElementById('modal-tx-title').textContent = tx ? 'Editar movimiento' : (prefill?.title || 'Nuevo movimiento');
       document.getElementById('tx-id').value = tx ? tx.id : '';
-      document.getElementById('tx-amount').value = tx ? tx.amount : '';
-      document.getElementById('tx-date').value = tx ? tx.date : todayISO();
-      document.getElementById('tx-note').value = tx ? (tx.note || '') : '';
+      document.getElementById('tx-amount').value = tx ? tx.amount : (prefill?.amount ?? '');
+      document.getElementById('tx-date').value = tx ? tx.date : (prefill?.date || todayISO());
+      document.getElementById('tx-note').value = tx ? (tx.note || '') : (prefill?.note || '');
       document.getElementById('btn-tx-del').classList.toggle('hidden', !tx);
       txModalType = tx ? tx.type : (forceType || 'gasto');
       txSaveDir = tx ? (tx.saveDir || 'aporte') : forceDir;
-      txSelectedCat = tx?.categoryId || state.categories.find(c => c.type === txModalType)?.id || state.categories[0]?.id;
+      txSelectedCat = tx?.categoryId || prefill?.categoryId || state.categories.find(c => c.type === txModalType)?.id || state.categories[0]?.id;
       const gSel = document.getElementById('tx-goal');
       gSel.innerHTML = state.goals.map(g => `<option value="${g.id}">${esc(g.emoji)} ${esc(g.name)}</option>`).join('');
       if (tx?.goalId || forceGoal) gSel.value = tx?.goalId || forceGoal;
@@ -5110,34 +5110,66 @@
     function checkUrlEciCapture() {
       try {
         const params = new URLSearchParams(window.location.search);
-        let rawAmt = params.get('eci_amount') || params.get('importe') || '';
-        let desc = params.get('eci_desc') || params.get('concepto') || params.get('comercio') || '';
+        const origen = (params.get('origen') || params.get('source') || '').toLowerCase().trim();
+        let rawAmt = params.get('eci_amount') || params.get('importe') || params.get('amount') || '';
+        let desc = params.get('eci_desc') || params.get('concepto') || params.get('comercio') || params.get('desc') || '';
         let date = params.get('eci_date') || params.get('fecha') || '';
+        const rawText = params.get('texto') || params.get('text') || params.get('body') || '';
         if (!rawAmt && window.location.hash.startsWith('#eci=')) {
           const decoded = JSON.parse(decodeURIComponent(window.location.hash.slice(5)));
           rawAmt = decoded.amount || decoded.importe || '';
           desc = decoded.desc || decoded.concepto || '';
           date = decoded.date || '';
         }
-        const amount = round2(parseDec(rawAmt));
+        let amount = round2(parseDec(rawAmt));
+        let cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayISO();
+        if (amount <= 0 && rawText.trim()) {
+          const parsed = parseEciCaptureText(rawText);
+          if (parsed.length) {
+            amount = parsed[0].amount;
+            if (!desc.trim()) desc = parsed[0].desc;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) cleanDate = parsed[0].date;
+          }
+        }
+        const isApplePay = ['applepay', 'apple_pay', 'apple-pay', 'wallet'].includes(origen);
+        if (isApplePay && (amount > 0 || desc.trim() || rawText.trim())) {
+          history.replaceState(null, '', window.location.pathname);
+          switchView('movimientos');
+          const cleanDesc = desc.trim();
+          openTxModal(null, 'gasto', null, 'aporte', {
+            title: 'Confirmar pago Apple Pay',
+            amount: amount > 0 ? amount : '',
+            date: cleanDate,
+            note: cleanDesc ? `Apple Pay · ${cleanDesc}` : 'Apple Pay',
+            categoryId: guessEciCategory(cleanDesc || rawText)
+          });
+          showToast('Pago Apple Pay listo para revisar y guardar');
+          return;
+        }
         if (amount > 0) {
-          const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayISO();
           const item = touchItem({
             id: uid('ecipend'),
             desc: desc.trim() || 'Compra Tarjeta ECI',
             amount,
             date: cleanDate,
-            categoryId: guessEciCategory(desc),
-            note: 'Capturada desde atajo automático',
-            source: 'Atajo automático'
+            categoryId: guessEciCategory(desc || rawText),
+            note: rawText ? rawText.slice(0, 120) : 'Capturada desde atajo automático',
+            source: origen === 'email' || origen === 'correo' ? 'Correo ECI' : 'Atajo automático'
           });
           state.eciPending.unshift(item);
           history.replaceState(null, '', window.location.pathname);
           saveState('Compra ECI capturada: confirma los datos');
           switchView('eci');
           openEciConfirmModal(null, item);
+        } else if (rawText.trim() && ['email', 'correo', 'eci'].includes(origen)) {
+          history.replaceState(null, '', window.location.pathname);
+          switchView('eci');
+          activeEciTab = 'captura';
+          renderEci();
+          document.getElementById('eci-capture-text').value = rawText;
+          showToast('Revisa el texto del correo para capturar la compra');
         }
-      } catch (e) { console.warn('Captura URL ECI:', e); }
+      } catch (e) { console.warn('Captura URL:', e); }
     }
 
     // Eventos Tarjeta ECI
