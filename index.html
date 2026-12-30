@@ -3174,6 +3174,20 @@
     }
 
     // --- Render Resumen ---
+    function syncMonthlyBudgetFromPayroll() {
+      const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const payrolls = (state.transactions || [])
+        .filter(t => t.type === 'ingreso' && Number(t.amount) > 0 && (norm(t.note).includes('nomina') || norm(getCat(t.categoryId).name).includes('nomina')))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+      if (!payrolls.length) return false;
+      const targetBudget = round2(Number(payrolls[0].amount) * 0.60);
+      if (Number(state.settings.monthlyBudget) !== targetBudget) {
+        state.settings.monthlyBudget = targetBudget;
+        return true;
+      }
+      return false;
+    }
+
     function isInitialSavingTx(t) {
       if (!t || t.type !== 'ahorro') return false;
       if (t.isInitialSaving) return true;
@@ -4511,8 +4525,10 @@
       });
       const idx = state.transactions.findIndex(t => t.id === obj.id);
       if (idx >= 0) state.transactions[idx] = obj; else state.transactions.unshift(obj);
+      const budgetUpdated = syncMonthlyBudgetFromPayroll();
       closeModal('modal-tx');
-      saveState(idx >= 0 ? 'Movimiento actualizado' : 'Movimiento guardado');
+      const baseMsg = idx >= 0 ? 'Movimiento actualizado' : 'Movimiento guardado';
+      saveState(budgetUpdated ? `${baseMsg} · Presupuesto al 60% (${fmtMoney(state.settings.monthlyBudget)})` : baseMsg);
     });
     document.getElementById('btn-tx-del').addEventListener('click', () => {
       const id = document.getElementById('tx-id').value;
@@ -4520,10 +4536,11 @@
       if (idx < 0) return;
       lastDeletedTx = state.transactions.splice(idx, 1)[0];
       markDeleted(id);
+      syncMonthlyBudgetFromPayroll();
       closeModal('modal-tx');
       saveState();
       showToast('Movimiento eliminado', 'ok', () => {
-        if (lastDeletedTx) { state.transactions.unshift(touchItem(lastDeletedTx)); lastDeletedTx = null; saveState('Restaurado'); }
+        if (lastDeletedTx) { state.transactions.unshift(touchItem(lastDeletedTx)); lastDeletedTx = null; syncMonthlyBudgetFromPayroll(); saveState('Restaurado'); }
       });
     });
 
@@ -6167,7 +6184,7 @@
 
     // --- Arranque ---
     if (localStorage.getItem(THEME_KEY) === 'dark') document.documentElement.classList.add('dark');
-    if (ensureEciInstallmentTransactions() || syncEciLinkedTxDates() || ensureBankTransactions()) persistLocal();
+    if (ensureEciInstallmentTransactions() || syncEciLinkedTxDates() || ensureBankTransactions() || syncMonthlyBudgetFromPayroll()) persistLocal();
     applyThemeIcons();
     switchView('resumen');
     updateSyncUI();
