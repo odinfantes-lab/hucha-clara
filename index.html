@@ -4527,9 +4527,9 @@
       document.getElementById('vlog-amount').value = l && l.kind !== 'repostaje' ? (l.amount ?? '') : '';
       document.getElementById('vlog-place').value = l?.place || '';
       document.getElementById('vlog-notes').value = l?.notes || '';
-      document.getElementById('vlog-link-personal').checked = !!l?.linkedPersonalTxId;
-      document.getElementById('btn-vlog-del').classList.toggle('hidden', !l);
       vlogKind = l ? l.kind : defKind;
+      document.getElementById('vlog-link-personal').checked = l ? !!l.linkedPersonalTxId : (vlogKind === 'repostaje');
+      document.getElementById('btn-vlog-del').classList.toggle('hidden', !l);
       renderVlogUI(l?.category);
       openModal('modal-vlog');
     }
@@ -4973,6 +4973,28 @@
       saveState(idx >= 0 ? 'Vehículo actualizado' : 'Vehículo añadido');
     });
 
+    function ensureFuelPersonalCategory(veh) {
+      const vName = String(veh?.name || '').toLowerCase();
+      const vFuel = String(veh?.fuel || '').toLowerCase();
+      let targetName = '';
+      let targetColor = '#F59E0B';
+      if (vName.includes('seat') || vFuel.includes('diésel') || vFuel.includes('diesel')) {
+        targetName = 'Diésel';
+        targetColor = '#0EA5E9';
+      } else if (vName.includes('yamaha') || vName.includes('bmw') || vFuel.includes('gasolina')) {
+        targetName = 'Gasolina';
+        targetColor = '#F59E0B';
+      }
+      if (!targetName) return 'cat-transporte';
+      const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const want = norm(targetName);
+      const existing = state.categories.find(c => c.type === 'gasto' && norm(c.name) === want);
+      if (existing) return existing.id;
+      const newCat = touchItem({ id: uid('cat'), name: targetName, emoji: '⛽', type: 'gasto', color: targetColor });
+      state.categories.push(newCat);
+      return newCat.id;
+    }
+
     document.getElementById('form-vlog').addEventListener('submit', (e) => {
       e.preventDefault();
       const vid = document.getElementById('vlog-veh').value;
@@ -4984,7 +5006,8 @@
         id: id || uid('vl'), vehicleId: vid, kind: vlogKind,
         date: document.getElementById('vlog-date').value || todayISO(),
         odometer: odo, place: document.getElementById('vlog-place').value.trim(),
-        notes: document.getElementById('vlog-notes').value.trim()
+        notes: document.getElementById('vlog-notes').value.trim(),
+        linkedPersonalTxId: prev?.linkedPersonalTxId || ''
       });
       if (vlogKind === 'repostaje') {
         obj.liters = parseDec(document.getElementById('vlog-liters').value);
@@ -4998,10 +5021,32 @@
       }
       if (obj.amount <= 0) return showToast('Introduce un importe válido', 'warn');
       if (odo != null && odo > Number(veh.odometer || 0)) { veh.odometer = odo; touchItem(veh); }
-      if (document.getElementById('vlog-link-personal').checked && !prev?.linkedPersonalTxId) {
-        const ptx = touchItem({ id: uid('tx'), type: vlogKind === 'ingreso' ? 'ingreso' : 'gasto', amount: obj.amount, categoryId: vlogKind === 'ingreso' ? 'cat-extra' : 'cat-transporte', date: obj.date, note: `${veh.name}: ${obj.category}`, sourceTag: 'Vehículo' });
-        state.transactions.unshift(ptx);
-        obj.linkedPersonalTxId = ptx.id;
+      const linkPersonal = document.getElementById('vlog-link-personal').checked;
+      if (linkPersonal) {
+        const txType = vlogKind === 'ingreso' ? 'ingreso' : 'gasto';
+        const txCat = vlogKind === 'ingreso'
+          ? 'cat-extra'
+          : (vlogKind === 'repostaje' ? ensureFuelPersonalCategory(veh) : 'cat-transporte');
+        const txNote = vlogKind === 'repostaje'
+          ? `${veh.name}: Repostaje${obj.place ? ` · ${obj.place}` : ''}`
+          : `${veh.name}: ${obj.category}`;
+        const existingTx = obj.linkedPersonalTxId ? state.transactions.find(t => t.id === obj.linkedPersonalTxId) : null;
+        if (existingTx) {
+          existingTx.type = txType;
+          existingTx.amount = obj.amount;
+          existingTx.categoryId = txCat;
+          existingTx.date = obj.date;
+          existingTx.note = txNote;
+          touchItem(existingTx);
+        } else {
+          const ptx = touchItem({ id: uid('tx'), type: txType, amount: obj.amount, categoryId: txCat, date: obj.date, note: txNote, sourceTag: 'Vehículo' });
+          state.transactions.unshift(ptx);
+          obj.linkedPersonalTxId = ptx.id;
+        }
+      } else if (obj.linkedPersonalTxId) {
+        markDeleted(obj.linkedPersonalTxId);
+        state.transactions = state.transactions.filter(t => t.id !== obj.linkedPersonalTxId);
+        obj.linkedPersonalTxId = '';
       }
       const idx = state.vehicleLogs.findIndex(x => x.id === obj.id);
       if (idx >= 0) state.vehicleLogs[idx] = obj; else state.vehicleLogs.unshift(obj);
@@ -5011,6 +5056,11 @@
 
     document.getElementById('btn-vlog-del').addEventListener('click', () => {
       const id = document.getElementById('vlog-id').value;
+      const prev = state.vehicleLogs.find(x => x.id === id);
+      if (prev?.linkedPersonalTxId) {
+        markDeleted(prev.linkedPersonalTxId);
+        state.transactions = state.transactions.filter(t => t.id !== prev.linkedPersonalTxId);
+      }
       markDeleted(id);
       state.vehicleLogs = state.vehicleLogs.filter(x => x.id !== id);
       closeModal('modal-vlog');
