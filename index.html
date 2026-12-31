@@ -5701,8 +5701,10 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const origen = (params.get('origen') || params.get('source') || '').toLowerCase().trim();
+        const tarjeta = (params.get('tarjeta') || params.get('card') || '').toLowerCase().trim();
         let rawAmt = params.get('eci_amount') || params.get('importe') || params.get('amount') || '';
         let desc = params.get('eci_desc') || params.get('concepto') || params.get('comercio') || params.get('desc') || '';
+        if (/^\[.*\]$/.test(desc.trim())) desc = '';
         let date = params.get('eci_date') || params.get('fecha') || '';
         const rawText = params.get('texto') || params.get('text') || params.get('body') || '';
         if (!rawAmt && window.location.hash.startsWith('#eci=')) {
@@ -5721,19 +5723,21 @@
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) cleanDate = parsed[0].date;
           }
         }
-        const isApplePay = ['applepay', 'apple_pay', 'apple-pay', 'wallet'].includes(origen);
+        const isEciCard = /corte\s*ingl|\beci\b/.test(tarjeta) || origen === 'eci';
+        const isApplePay = !isEciCard && ['applepay', 'apple_pay', 'apple-pay', 'wallet'].includes(origen);
         if (isApplePay && (amount > 0 || desc.trim() || rawText.trim())) {
           history.replaceState(null, '', window.location.pathname);
           switchView('movimientos');
           const cleanDesc = desc.trim();
+          const cardLabel = tarjeta ? ` (${params.get('tarjeta') || params.get('card')})` : '';
           openTxModal(null, 'gasto', null, 'aporte', {
             title: 'Confirmar pago Apple Pay',
             amount: amount > 0 ? amount : '',
             date: cleanDate,
-            note: cleanDesc ? `Apple Pay · ${cleanDesc}` : 'Apple Pay',
+            note: cleanDesc ? `Apple Pay · ${cleanDesc}${cardLabel}` : `Apple Pay${cardLabel}`,
             categoryId: guessEciCategory(cleanDesc || rawText)
           });
-          showToast('Pago Apple Pay listo para revisar y guardar');
+          showToast('Pago listo: pulsa Guardar para confirmarlo');
           return;
         }
         if (amount > 0) {
@@ -5743,12 +5747,12 @@
             amount,
             date: cleanDate,
             categoryId: guessEciCategory(desc || rawText),
-            note: rawText ? rawText.slice(0, 120) : 'Capturada desde atajo automático',
-            source: origen === 'email' || origen === 'correo' ? 'Correo ECI' : 'Atajo automático'
+            note: rawText ? rawText.slice(0, 120) : 'Capturada desde Apple Pay / atajo',
+            source: isEciCard ? 'Tarjeta ECI (Apple Pay)' : (origen === 'email' || origen === 'correo' ? 'Correo ECI' : 'Atajo automático')
           });
           state.eciPending.unshift(item);
           history.replaceState(null, '', window.location.pathname);
-          saveState('Compra ECI capturada: confirma los datos');
+          saveState('Compra ECI lista: pulsa Confirmar compra');
           switchView('eci');
           openEciConfirmModal(null, item);
         } else if (rawText.trim() && ['email', 'correo', 'eci'].includes(origen)) {
