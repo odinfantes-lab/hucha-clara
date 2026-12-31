@@ -2613,7 +2613,7 @@
     let activeVehicleId = 'todos';
     let activeVehicleTab = 'historial';
     let vlogFilter = 'todos';
-    let vehRange = 'todo';
+    let vehRange = 'anio';
     let vlogKind = 'repostaje';
     let charts = {};
     let lastDeletedTx = null;
@@ -4047,17 +4047,23 @@
         <p class="text-[10px] text-slate-400 truncate mt-0.5">${item.sub}</p>
       </div>`).join('');
 
-      // Gráfico de costes por mes (apilado estilo Drivvo)
+      // Gráfico de costes por mes (apilado estilo Drivvo, excluyendo resúmenes acumulados de Drivvo)
+      const isDrivvoFuelSummary = (l) => l.id === 'vl_drivvo_seat_fuel' || l.id === 'vl_drivvo_yamaha_fuel';
+      const realLogs = logs.filter(l => !isDrivvoFuelSummary(l));
       let monthList = [];
       if (vehRange === 'todo' || vehRange === 'anio') {
-        const set = new Set(logs.filter(l => l.kind !== 'ingreso' && l.date).map(l => l.date.slice(0, 7)));
+        const set = new Set(realLogs.filter(l => l.kind !== 'ingreso' && l.date).map(l => l.date.slice(0, 7)));
         monthList = Array.from(set).sort();
       }
       if (!monthList.length) {
-        const n = vehRange === '3m' ? 3 : 6;
-        for (let i = n - 1; i >= 0; i--) monthList.push(monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+        if (vehRange === 'anio') {
+          monthList = [monthKey(now)];
+        } else {
+          const n = vehRange === '3m' ? 3 : 6;
+          for (let i = n - 1; i >= 0; i--) monthList.push(monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+        }
       }
-      const sumKindMonth = (k, m) => round2(logs.filter(l => l.kind === k && (l.date || '').startsWith(m)).reduce((s, l) => s + Number(l.amount), 0));
+      const sumKindMonth = (k, m) => round2(realLogs.filter(l => l.kind === k && (l.date || '').startsWith(m)).reduce((s, l) => s + Number(l.amount), 0));
       makeChart('vMonthly', 'chart-veh-monthly', {
         type: 'bar',
         data: {
@@ -4111,13 +4117,14 @@
         options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: c.text, boxWidth: 10, font: { size: 10 } } } } }
       });
 
+      const realConsPts = consPts.filter(l => !isDrivvoFuelSummary(l));
       makeChart('vCons', 'chart-veh-cons', {
         type: 'line',
-        data: { labels: consPts.map(l => fmtDate(l.date)), datasets: [{ label: 'L/100 km', data: consPts.map(l => enr[l.id].cons), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.15)', fill: true, tension: 0.3 }] },
+        data: { labels: realConsPts.map(l => fmtDate(l.date)), datasets: [{ label: 'L/100 km', data: realConsPts.map(l => enr[l.id].cons), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.15)', fill: true, tension: 0.3 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: c.text } }, y: { grid: { color: c.grid }, ticks: { color: c.text } } } }
       });
 
-      const pricePts = logs.filter(l => l.kind === 'repostaje' && Number(l.pricePerUnit) > 0).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const pricePts = realLogs.filter(l => l.kind === 'repostaje' && Number(l.pricePerUnit) > 0).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       makeChart('vPrice', 'chart-veh-price', {
         type: 'line',
         data: { labels: pricePts.map(l => fmtDate(l.date)), datasets: [{ label: '€/u', data: pricePts.map(l => Number(l.pricePerUnit)), borderColor: '#4F46E5', backgroundColor: 'rgba(79,70,229,0.12)', fill: true, tension: 0.3 }] },
