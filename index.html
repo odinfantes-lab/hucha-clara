@@ -3373,8 +3373,11 @@
         alertBox.classList.add('hidden');
       }
 
-      // Últimos 5 movimientos
-      const recent = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+      // Últimos 5 movimientos (priorizando compras/entradas reales recientes del móvil/PC, sin cargos automáticos)
+      const recent = [...state.transactions]
+        .filter(t => !t.bankFixedId && !t.bankLoanId && !t.eciPlanId && !isInitialSavingTx(t))
+        .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0) || (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 5);
       const rEl = document.getElementById('res-recent-list');
       rEl.innerHTML = recent.length ? recent.map(txRowHTML).join('') : '<p class="text-xs text-slate-400 py-4 text-center">No hay movimientos todavía.</p>';
       rEl.querySelectorAll('[data-edit-tx]').forEach(b => b.onclick = () => openTxModal(state.transactions.find(t => t.id === b.dataset.editTx)));
