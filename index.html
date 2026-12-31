@@ -145,6 +145,21 @@
       filter: blur(8px);
       user-select: none;
     }
+
+    body.guest-mode aside,
+    body.guest-mode header,
+    body.guest-mode nav,
+    body.guest-mode #btn-fab-mobile,
+    body.guest-mode #btn-grp-back,
+    body.guest-mode #btn-gd-archive,
+    body.guest-mode #btn-gd-delete {
+      display: none !important;
+    }
+
+    body.guest-mode main {
+      padding-left: 0 !important;
+      padding-bottom: 2rem !important;
+    }
   </style>
 </head>
 
@@ -932,6 +947,10 @@
           <!-- Subvista detalle de grupo -->
           <div id="grupos-detail-wrap" class="hidden">
             <div class="space-y-4">
+              <div id="guest-group-banner" class="hidden rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-4 py-2.5 text-xs font-semibold text-indigo-800 dark:text-indigo-200 flex items-center justify-between gap-2">
+                <span>👥 Grupo compartido · Solo tienes acceso a este grupo</span>
+                <span id="guest-sync-status" class="text-[11px] opacity-80">Conectando…</span>
+              </div>
               <!-- Cabecera detalle -->
               <div
                 class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -1811,15 +1830,30 @@
     <div class="w-full h-full flex items-center justify-center p-4" data-backdrop="modal-grp-share">
       <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-2xl space-y-3 animate-fade-in">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold">Resumen para compartir</h3>
+          <h3 class="text-base font-extrabold">Compartir grupo</h3>
           <button type="button" data-close="modal-grp-share"
             class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">✕</button>
         </div>
-        <textarea id="share-text-area" rows="10" readonly
-          class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono"></textarea>
+        <div id="share-invite-box" class="rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800 p-3 space-y-2">
+          <p class="text-xs font-bold text-indigo-900 dark:text-indigo-200">🔗 Enlace de invitación (solo este grupo)</p>
+          <p class="text-[11px] text-indigo-700 dark:text-indigo-300">Quien abra este enlace solo podrá ver y añadir gastos en este grupo, sin acceso al resto de tu cuenta.</p>
+          <div class="flex gap-2">
+            <input id="share-invite-url" type="text" readonly
+              class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-[11px] font-mono" />
+            <button type="button" id="btn-copy-invite"
+              class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">Copiar</button>
+          </div>
+          <button type="button" id="btn-revoke-invite"
+            class="text-[11px] font-semibold text-rose-600 hover:underline">Desactivar enlace compartido</button>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold text-slate-500 mb-1">Resumen en texto (opcional)</p>
+          <textarea id="share-text-area" rows="7" readonly
+            class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono"></textarea>
+        </div>
         <button type="button" id="btn-copy-share"
-          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Copiar
-          texto</button>
+          class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Copiar
+          resumen en texto</button>
       </div>
     </div>
   </div>
@@ -2933,11 +2967,23 @@
     }
 
     function saveState(toastMsg = '') {
+      if (guestShareId) {
+        const g = state.groups.find(x => x.id === activeGroupId) || state.groups[0];
+        if (g) {
+          g.updatedAt = Date.now();
+          pushSharedGroup(g);
+        }
+        renderGrupos();
+        if (toastMsg) showToast(toastMsg);
+        return;
+      }
       ensureEciInstallmentTransactions();
       ensureBankTransactions();
       state.updatedAt = Date.now();
       state.pendingSync = !!fbUser;
       persistLocal();
+      const activeG = state.groups.find(x => x.id === activeGroupId);
+      if (activeG?.shareId) pushSharedGroup(activeG);
       if (fbUser && fbDb && navigator.onLine) syncCloud(false);
       else {
         syncStatus = !navigator.onLine ? 'offline' : (fbUser ? 'offline' : 'local');
@@ -2945,6 +2991,83 @@
       }
       renderAll();
       if (toastMsg) showToast(toastMsg);
+    }
+
+    let guestShareId = '';
+    let unsubSharedGroup = null;
+    let subscribedShareId = '';
+
+    function genShareId() {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let out = 'shr_';
+      const arr = new Uint8Array(18);
+      if (window.crypto?.getRandomValues) window.crypto.getRandomValues(arr);
+      else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+      return out;
+    }
+
+    function sanitizeSharedGroup(g) {
+      return {
+        shareId: g.shareId,
+        id: g.id,
+        name: g.name || 'Grupo',
+        emoji: g.emoji || '✈️',
+        type: g.type || 'viaje',
+        currency: g.currency || 'EUR',
+        members: Array.isArray(g.members) ? g.members : ['Yo'],
+        expenses: Array.isArray(g.expenses) ? g.expenses : [],
+        coverImage: g.coverImage || '',
+        updatedAt: Number(g.updatedAt) || Date.now()
+      };
+    }
+
+    async function pushSharedGroup(g) {
+      if (!g?.shareId || !fbDb || !navigator.onLine) return;
+      try {
+        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        await setDoc(doc(fbDb, 'shared_groups', g.shareId), sanitizeSharedGroup(g));
+        const stEl = document.getElementById('guest-sync-status');
+        if (stEl) stEl.textContent = 'Sincronizado';
+      } catch (e) {
+        console.warn('Error shared_groups:', e);
+        const stEl = document.getElementById('guest-sync-status');
+        if (stEl) stEl.textContent = 'Error de permisos/red';
+      }
+    }
+
+    async function subscribeSharedGroup(shareId) {
+      if (!shareId || !fbDb || subscribedShareId === shareId) return;
+      subscribedShareId = shareId;
+      if (unsubSharedGroup) { try { unsubSharedGroup(); } catch (_) { } unsubSharedGroup = null; }
+      try {
+        const { doc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        unsubSharedGroup = onSnapshot(doc(fbDb, 'shared_groups', shareId), (snap) => {
+          const stEl = document.getElementById('guest-sync-status');
+          if (!snap.exists()) {
+            if (guestShareId && stEl) stEl.textContent = 'Enlace desactivado o no encontrado';
+            return;
+          }
+          const remote = snap.data();
+          if (guestShareId) {
+            state.groups = [remote];
+            activeGroupId = remote.id;
+            if (stEl) stEl.textContent = 'En directo';
+            renderGrupos();
+          } else {
+            const idx = state.groups.findIndex(x => x.shareId === shareId);
+            if (idx >= 0 && Number(remote.updatedAt || 0) > Number(state.groups[idx].updatedAt || 0)) {
+              state.groups[idx] = { ...state.groups[idx], ...remote, id: state.groups[idx].id };
+              persistLocal();
+              renderGrupos();
+            }
+          }
+        }, (err) => {
+          console.warn('Snapshot shared_groups:', err);
+          const stEl = document.getElementById('guest-sync-status');
+          if (stEl) stEl.textContent = 'Sin acceso (revisa reglas Firestore)';
+        });
+      } catch (e) { console.warn('Subscribe shared group:', e); }
     }
 
     async function syncCloud(showFeedback = false) {
@@ -3048,6 +3171,10 @@
         fbApp = existing || initializeApp(cfg, 'huchaclara-cloud');
         fbAuth = getAuth(fbApp);
         fbDb = getFirestore(fbApp);
+        if (guestShareId) {
+          subscribeSharedGroup(guestShareId);
+          return;
+        }
         if (window.__initial_auth_token) await signInWithCustomToken(fbAuth, window.__initial_auth_token);
         onAuthStateChanged(fbAuth, async (user) => {
           fbUser = user || null;
@@ -3636,6 +3763,7 @@
     }
 
     function renderGroupDetail(g) {
+      if (g.shareId && fbDb && subscribedShareId !== g.shareId) subscribeSharedGroup(g.shareId);
       const tot = round2((g.expenses || []).filter(e => e.kind !== 'reembolso').reduce((s, e) => s + Number(e.amount), 0));
       const coverWrap = document.getElementById('gd-cover-wrap');
       const coverBg = document.getElementById('gd-cover-bg');
@@ -4653,13 +4781,52 @@
       closeModal('modal-grp-tx');
       saveState('Gasto eliminado');
     });
-    document.getElementById('btn-grp-share').addEventListener('click', () => {
+    document.getElementById('btn-grp-share').addEventListener('click', async () => {
       const g = state.groups.find(x => x.id === activeGroupId); if (!g) return;
+      if (!guestShareId) {
+        if (!g.shareId) {
+          g.shareId = genShareId();
+          touchItem(g);
+          saveState();
+        }
+        await pushSharedGroup(g);
+        subscribeSharedGroup(g.shareId);
+      }
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?grupo=${encodeURIComponent(g.shareId || guestShareId)}`;
+      document.getElementById('share-invite-url').value = inviteUrl;
+      document.getElementById('btn-revoke-invite').classList.toggle('hidden', !!guestShareId);
       const bal = getGroupBalances(g);
       const sets = computeSettlements(bal);
-      const text = [`${g.emoji || ''} ${g.name}`, `Saldos:`, ...Object.entries(bal).map(([m, v]) => `• ${m}: ${v >= 0 ? '+' : ''}${fmtMoney(v, g.currency)}`), '', 'Liquidación:', ...(sets.length ? sets.map(s => `→ ${s.from} paga ${fmtMoney(s.amount, g.currency)} a ${s.to}`) : ['¡Todo saldado!'])].join('\n');
+      const text = [`${g.emoji || ''} ${g.name}`, `Enlace: ${inviteUrl}`, '', `Saldos:`, ...Object.entries(bal).map(([m, v]) => `• ${m}: ${v >= 0 ? '+' : ''}${fmtMoney(v, g.currency)}`), '', 'Liquidación:', ...(sets.length ? sets.map(s => `→ ${s.from} paga ${fmtMoney(s.amount, g.currency)} a ${s.to}`) : ['¡Todo saldado!'])].join('\n');
       document.getElementById('share-text-area').value = text;
       openModal('modal-grp-share');
+    });
+    document.getElementById('btn-copy-invite').addEventListener('click', async () => {
+      const inp = document.getElementById('share-invite-url');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(inp.value);
+        else { inp.select(); document.execCommand('copy'); }
+        showToast('Enlace de invitación copiado');
+      } catch (_) {
+        inp.select(); document.execCommand('copy');
+        showToast('Enlace de invitación copiado');
+      }
+    });
+    document.getElementById('btn-revoke-invite').addEventListener('click', async () => {
+      const g = state.groups.find(x => x.id === activeGroupId);
+      if (!g?.shareId) return;
+      const oldShareId = g.shareId;
+      g.shareId = '';
+      touchItem(g);
+      if (fbDb && navigator.onLine) {
+        try {
+          const { doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+          await deleteDoc(doc(fbDb, 'shared_groups', oldShareId));
+        } catch (_) { }
+      }
+      if (unsubSharedGroup) { try { unsubSharedGroup(); } catch (_) { } unsubSharedGroup = null; subscribedShareId = ''; }
+      closeModal('modal-grp-share');
+      saveState('Enlace compartido desactivado');
     });
     document.getElementById('btn-copy-share').addEventListener('click', async () => {
       const ta = document.getElementById('share-text-area');
@@ -6219,12 +6386,25 @@
     // --- Arranque ---
     if (localStorage.getItem(THEME_KEY) === 'dark') document.documentElement.classList.add('dark');
     applyPrivacyBlur(localStorage.getItem(PRIVACY_KEY) === '1');
-    if (ensureEciInstallmentTransactions() || syncEciLinkedTxDates() || ensureBankTransactions() || syncMonthlyBudgetFromPayroll()) persistLocal();
-    applyThemeIcons();
-    switchView('resumen');
-    updateSyncUI();
-    initCloud();
-    checkUrlEciCapture();
+    const urlGrupoParam = new URLSearchParams(window.location.search).get('grupo');
+    if (urlGrupoParam && urlGrupoParam.trim()) {
+      guestShareId = urlGrupoParam.trim();
+      document.body.classList.add('guest-mode');
+      document.getElementById('guest-group-banner').classList.remove('hidden');
+      state = createEmptyState();
+      state.groups = [{ id: guestShareId, shareId: guestShareId, name: 'Cargando grupo…', emoji: '👥', type: 'viaje', currency: 'EUR', members: ['Yo'], expenses: [], updatedAt: 0 }];
+      activeGroupId = guestShareId;
+      applyThemeIcons();
+      switchView('grupos');
+      initCloud();
+    } else {
+      if (ensureEciInstallmentTransactions() || syncEciLinkedTxDates() || ensureBankTransactions() || syncMonthlyBudgetFromPayroll()) persistLocal();
+      applyThemeIcons();
+      switchView('resumen');
+      updateSyncUI();
+      initCloud();
+      checkUrlEciCapture();
+    }
   </script>
 </body>
 
