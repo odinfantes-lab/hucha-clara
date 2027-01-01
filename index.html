@@ -1086,6 +1086,11 @@
                         </select>
                       </div>
                     </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-500 mb-1">¿Quién eres en este grupo?</label>
+                      <select id="gd-edit-me"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+                    </div>
                   </div>
                   <button type="button" id="btn-gd-save"
                     class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Guardar
@@ -1508,6 +1513,10 @@
                     class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold tabular-nums" />
                 </div>
               </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input id="set-auto-budget" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
+                <span>Ajustar presupuesto mensual automáticamente al 60% de la última nómina</span>
+              </label>
               <button type="button" id="btn-save-settings"
                 class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Guardar
                 preferencias</button>
@@ -3012,6 +3021,31 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); }
     }
 
+    function debounce(fn, ms = 250) {
+      let timer = null;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function safeImageSrc(src) {
+      const s = String(src || '').trim();
+      return /^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(s) ? s : '';
+    }
+
+    function runAutoMaintenance() {
+      const a = ensureEciInstallmentTransactions();
+      const b = syncEciLinkedTxDates();
+      const c = ensureBankTransactions();
+      const d = state.settings.autoBudgetFromPayroll ? syncMonthlyBudgetFromPayroll() : false;
+      return a || b || c || d;
+    }
+
+    const scheduleCloudSync = debounce(() => {
+      if (!guestShareId && fbUser && fbDb && navigator.onLine) syncCloud(false);
+    }, 500);
+
     function saveState(toastMsg = '') {
       if (guestShareId) {
         const g = state.groups.find(x => x.id === activeGroupId) || state.groups[0];
@@ -3023,14 +3057,13 @@
         if (toastMsg) showToast(toastMsg);
         return;
       }
-      ensureEciInstallmentTransactions();
-      ensureBankTransactions();
+      runAutoMaintenance();
       state.updatedAt = Date.now();
       state.pendingSync = !!fbUser;
       persistLocal();
       const activeG = state.groups.find(x => x.id === activeGroupId);
       if (activeG?.shareId) pushSharedGroup(activeG);
-      if (fbUser && fbDb && navigator.onLine) syncCloud(false);
+      if (fbUser && fbDb && navigator.onLine) scheduleCloudSync();
       else {
         syncStatus = !navigator.onLine ? 'offline' : (fbUser ? 'offline' : 'local');
         updateSyncUI();
@@ -3063,7 +3096,7 @@
         currency: g.currency || 'EUR',
         members: Array.isArray(g.members) ? g.members : ['Yo'],
         expenses: Array.isArray(g.expenses) ? g.expenses : [],
-        coverImage: g.coverImage || '',
+        coverImage: safeImageSrc(g.coverImage),
         updatedAt: Number(g.updatedAt) || Date.now()
       };
     }
@@ -3135,7 +3168,7 @@
         if (snap.exists()) {
           const { merged, needsLocalUpdate, needsRemotePush } = mergeStates(state, snap.data());
           state = merged;
-          const instChanged = ensureEciInstallmentTransactions() || ensureBankTransactions();
+          const instChanged = runAutoMaintenance();
           if (needsRemotePush || state.pendingSync || instChanged) {
             await setDoc(ref, cleanForFirestore({ ...state, pendingSync: false }));
           }
@@ -3144,8 +3177,7 @@
           persistLocal();
           if (needsLocalUpdate || instChanged) renderAll();
         } else {
-          ensureEciInstallmentTransactions();
-          ensureBankTransactions();
+          runAutoMaintenance();
           await setDoc(ref, cleanForFirestore({ ...state, pendingSync: false }));
           state.pendingSync = false;
           state.lastSyncedAt = Date.now();
@@ -3751,6 +3783,12 @@
     }
 
     // --- Render Grupos (estilo Splid) ---
+    function getGroupMeName(g) {
+      const members = Array.isArray(g?.members) && g.members.length ? g.members : ['Yo'];
+      if (g?.meMember && members.includes(g.meMember)) return g.meMember;
+      return members.includes('Yo') ? 'Yo' : members[0];
+    }
+
     function getGroupBalances(g) {
       const bal = {};
       g.members.forEach(m => { bal[m] = 0; });
@@ -3805,7 +3843,7 @@
       let owed = 0, owe = 0;
       state.groups.filter(g => !g.archived).forEach(g => {
         const bal = getGroupBalances(g);
-        const me = bal['Yo'] ?? bal[g.members[0]] ?? 0;
+        const me = bal[getGroupMeName(g)] ?? 0;
         if (me > 0) owed += me; else owe += Math.abs(me);
       });
       document.getElementById('grp-global-owed').textContent = fmtMoney(owed);
@@ -3826,11 +3864,12 @@
       const cards = document.getElementById('grupos-cards');
       cards.innerHTML = list.length ? list.map(g => {
         const bal = getGroupBalances(g);
-        const me = bal['Yo'] ?? bal[g.members[0]] ?? 0;
+        const me = bal[getGroupMeName(g)] ?? 0;
+        const cover = safeImageSrc(g.coverImage);
         const tot = round2((g.expenses || []).filter(e => e.kind !== 'reembolso').reduce((s, e) => s + Number(e.amount), 0));
         return `
           <button type="button" data-open-grp="${g.id}" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm overflow-hidden transition">
-            ${g.coverImage ? `<div class="relative w-full h-28 bg-slate-900/90 overflow-hidden"><img src="${g.coverImage}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-50" /><img src="${g.coverImage}" alt="" class="relative z-10 w-full h-full object-contain object-center" /></div>` : ''}
+            ${cover ? `<div class="relative w-full h-28 bg-slate-900/90 overflow-hidden"><img src="${cover}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-50" /><img src="${cover}" alt="" class="relative z-10 w-full h-full object-contain object-center" /></div>` : ''}
             <div class="p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -3859,9 +3898,10 @@
       const coverBg = document.getElementById('gd-cover-bg');
       const coverImg = document.getElementById('gd-cover-img');
       const remPhotoBtn = document.getElementById('btn-gd-remove-photo');
-      if (g.coverImage) {
-        if (coverBg) coverBg.src = g.coverImage;
-        coverImg.src = g.coverImage;
+      const cover = safeImageSrc(g.coverImage);
+      if (cover) {
+        if (coverBg) coverBg.src = cover;
+        coverImg.src = cover;
         coverWrap.classList.remove('hidden');
         if (remPhotoBtn) remPhotoBtn.classList.remove('hidden');
       } else {
@@ -3930,6 +3970,11 @@
       document.getElementById('gd-edit-emoji').value = g.emoji || '✈️';
       document.getElementById('gd-edit-type').value = g.type || 'viaje';
       document.getElementById('gd-edit-currency').value = g.currency || 'EUR';
+      const meSel = document.getElementById('gd-edit-me');
+      if (meSel) {
+        meSel.innerHTML = g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+        meSel.value = getGroupMeName(g);
+      }
       document.getElementById('btn-gd-archive').textContent = g.archived ? 'Desarchivar' : 'Archivar';
       document.getElementById('gd-members-list').innerHTML = g.members.map(m => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
@@ -4316,6 +4361,8 @@
       document.getElementById('set-currency').value = state.settings.currency || 'EUR';
       document.getElementById('set-budget').value = state.settings.monthlyBudget || 0;
       document.getElementById('set-saving-goal').value = state.settings.monthlySavingGoal || 0;
+      const autoBudgetEl = document.getElementById('set-auto-budget');
+      if (autoBudgetEl) autoBudgetEl.checked = !!state.settings.autoBudgetFromPayroll;
       const box = document.getElementById('settings-cats-list');
       box.innerHTML = state.categories.map(c => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
@@ -4500,7 +4547,11 @@
     }
 
     // --- Modales: Movimiento ---
-    function openTxModal(tx = null, forceType = null, forceGoal = null, forceDir = 'aporte', prefill = null) {
+    async function openTxModal(tx = null, forceType = null, forceGoal = null, forceDir = 'aporte', prefill = null) {
+      if (tx && (tx.bankFixedId || tx.bankLoanId || tx.eciPlanId)) {
+        const ok = await askConfirm('Cargo automático', 'Este movimiento se genera automáticamente desde Banco o Plazos ECI. Te recomendamos editarlo en su pestaña para que no vuelva a sobrescribirse. ¿Editar aquí igualmente?');
+        if (!ok) return;
+      }
       document.getElementById('modal-tx-title').textContent = tx ? 'Editar movimiento' : (prefill?.title || 'Nuevo movimiento');
       document.getElementById('tx-id').value = tx ? tx.id : '';
       document.getElementById('tx-amount').value = tx ? tx.amount : (prefill?.amount ?? '');
@@ -4565,8 +4616,8 @@
       const opts = g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
       document.getElementById('gtx-payer').innerHTML = opts;
       document.getElementById('gtx-to').innerHTML = opts;
-      document.getElementById('gtx-payer').value = exp ? exp.payer : g.members[0];
-      document.getElementById('gtx-to').value = exp?.to || g.members[1] || g.members[0];
+      document.getElementById('gtx-payer').value = exp ? exp.payer : getGroupMeName(g);
+      document.getElementById('gtx-to').value = exp?.to || g.members.find(m => m !== getGroupMeName(g)) || g.members[0];
       document.getElementById('gtx-link-personal').checked = !!(exp && exp.linkedPersonalTxId);
       document.getElementById('btn-gtx-del').classList.toggle('hidden', !exp);
       gtxKind = exp ? exp.kind : 'gasto';
@@ -4599,6 +4650,34 @@
             ${gtxSplitMode !== 'igual' ? `<input type="number" step="${gtxSplitMode === 'partes' ? '1' : '0.01'}" min="0" data-sval="${esc(m)}" value="${val}" class="w-24 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-right tabular-nums" />` : ''}
           </div>`;
       }).join('');
+      updateGtxSplitHint();
+    }
+
+    function updateGtxSplitHint() {
+      const hintEl = document.getElementById('gtx-split-hint');
+      const g = state.groups.find(x => x.id === activeGroupId);
+      if (!hintEl || !g) return;
+      if (gtxKind === 'reembolso') { hintEl.textContent = ''; return; }
+      const amount = round2(parseDec(document.getElementById('gtx-amount').value));
+      const checked = [...document.querySelectorAll('[data-smem]:checked')].map(el => el.dataset.smem);
+      if (!checked.length) { hintEl.textContent = 'Selecciona al menos 1 participante.'; return; }
+      if (amount <= 0) { hintEl.textContent = `${checked.length} participante${checked.length === 1 ? '' : 's'} seleccionado${checked.length === 1 ? '' : 's'}.`; return; }
+      if (gtxSplitMode === 'igual') {
+        hintEl.textContent = `${fmtMoney(amount / checked.length, g.currency)} por persona (${checked.length})`;
+      } else if (gtxSplitMode === 'exacto') {
+        const vals = [...document.querySelectorAll('[data-sval]')];
+        const sum = round2(checked.reduce((s, m) => s + parseDec(vals.find(el => el.dataset.sval === m)?.value), 0));
+        const diff = round2(amount - sum);
+        hintEl.textContent = Math.abs(diff) <= 0.02
+          ? `Suma exacta: ${fmtMoney(sum, g.currency)} ✓`
+          : `Suma: ${fmtMoney(sum, g.currency)} (faltan ${fmtMoney(diff, g.currency)})`;
+      } else {
+        const vals = [...document.querySelectorAll('[data-sval]')];
+        const totW = checked.reduce((s, m) => s + Math.max(0, parseDec(vals.find(el => el.dataset.sval === m)?.value) || 0), 0);
+        hintEl.textContent = totW > 0
+          ? `${fmtMoney(amount / totW, g.currency)} por parte (${totW} partes)`
+          : 'Indica las partes de cada participante.';
+      }
     }
 
     // --- Modales: Vehículo y Registro ---
@@ -4665,9 +4744,12 @@
 
     // --- Exportaciones ---
     function downloadBlob(content, name, type) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type }));
-      a.download = name; a.click();
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     function exportMovsCSV() {
       const rows = ['Fecha;Tipo;Categoría;Concepto;Importe', ...state.transactions.map(t => `${t.date};${t.type};"${getCat(t.categoryId).name}";"${(t.note || '').replace(/"/g, '""')}";${String(t.amount).replace('.', ',')}`)];
@@ -4716,7 +4798,7 @@
     document.getElementById('btn-res-prev-month').addEventListener('click', () => { resMonth = addMonthsYM(resMonth || monthKey(), -1); renderResumen(); });
     document.getElementById('btn-res-next-month').addEventListener('click', () => { resMonth = addMonthsYM(resMonth || monthKey(), 1); renderResumen(); });
     document.getElementById('btn-res-today-month').addEventListener('click', () => { resMonth = monthKey(); renderResumen(); });
-    document.getElementById('mov-search').addEventListener('input', renderMovimientos);
+    document.getElementById('mov-search').addEventListener('input', debounce(renderMovimientos, 180));
     document.getElementById('mov-month').addEventListener('change', renderMovimientos);
     document.getElementById('mov-category').addEventListener('change', renderMovimientos);
     document.getElementById('btn-export-csv').addEventListener('click', exportMovsCSV);
@@ -4765,7 +4847,7 @@
       } else {
         state.transactions.unshift(obj);
       }
-      const budgetUpdated = syncMonthlyBudgetFromPayroll();
+      const budgetUpdated = state.settings.autoBudgetFromPayroll ? syncMonthlyBudgetFromPayroll() : false;
       closeModal('modal-tx');
       const baseMsg = idx >= 0 ? 'Movimiento actualizado' : 'Movimiento guardado';
       saveState(budgetUpdated ? `${baseMsg} · Presupuesto al 60% (${fmtMoney(state.settings.monthlyBudget)})` : baseMsg);
@@ -4788,7 +4870,7 @@
         state.eciPurchases = state.eciPurchases.filter(p => p.linkedTxId !== id);
       }
       markDeleted(id);
-      syncMonthlyBudgetFromPayroll();
+      if (state.settings.autoBudgetFromPayroll) syncMonthlyBudgetFromPayroll();
       closeModal('modal-tx');
       saveState();
       showToast('Movimiento eliminado', 'ok', () => {
@@ -4805,7 +4887,7 @@
             lastDeletedEciPurchases.forEach(p => state.eciPurchases.unshift(touchItem(p)));
             lastDeletedEciPurchases = [];
           }
-          syncMonthlyBudgetFromPayroll();
+          if (state.settings.autoBudgetFromPayroll) syncMonthlyBudgetFromPayroll();
           saveState('Restaurado');
         }
       });
@@ -4858,13 +4940,17 @@
     });
     const snapshotGtxDraft = () => {
       const splits = {};
+      const svals = [...document.querySelectorAll('[data-sval]')];
       document.querySelectorAll('[data-smem]').forEach(cb => {
         if (!cb.checked) return;
-        const valInput = document.querySelector(`[data-sval="${cb.dataset.smem}"]`);
+        const valInput = svals.find(el => el.dataset.sval === cb.dataset.smem);
         splits[cb.dataset.smem] = valInput ? valInput.value : '';
       });
       return { splits };
     };
+    document.getElementById('gtx-amount').addEventListener('input', updateGtxSplitHint);
+    document.getElementById('gtx-members-split').addEventListener('input', updateGtxSplitHint);
+    document.getElementById('gtx-members-split').addEventListener('change', updateGtxSplitHint);
     document.querySelectorAll('.gtx-kind-tab').forEach(b => b.addEventListener('click', () => {
       gtxKind = b.dataset.gtxKind;
       renderGtxUI(state.groups.find(g => g.id === activeGroupId), snapshotGtxDraft());
@@ -4882,13 +4968,20 @@
       if (amount <= 0) return showToast('Importe no válido', 'warn');
       const obj = touchItem({
         id: id || uid('ge'), kind: gtxKind, desc: document.getElementById('gtx-desc').value.trim(),
-        amount, payer: document.getElementById('gtx-payer').value, date: document.getElementById('gtx-date').value || todayISO()
+        amount, payer: document.getElementById('gtx-payer').value, date: document.getElementById('gtx-date').value || todayISO(),
+        linkedPersonalTxId: prevExp?.linkedPersonalTxId || ''
       });
       if (gtxKind === 'reembolso') {
         obj.to = document.getElementById('gtx-to').value;
+        if (obj.linkedPersonalTxId) {
+          markDeleted(obj.linkedPersonalTxId);
+          state.transactions = state.transactions.filter(t => t.id !== obj.linkedPersonalTxId);
+          obj.linkedPersonalTxId = '';
+        }
       } else {
         const checked = [...document.querySelectorAll('[data-smem]:checked')].map(el => el.dataset.smem);
         if (!checked.length) return showToast('Selecciona al menos un participante', 'warn');
+        const svalInputs = [...document.querySelectorAll('[data-sval]')];
         const splits = {};
         if (gtxSplitMode === 'igual') {
           const base = Math.floor((amount * 100) / checked.length);
@@ -4896,10 +4989,10 @@
           checked.forEach(m => { splits[m] = (base + (rem-- > 0 ? 1 : 0)) / 100; });
         } else if (gtxSplitMode === 'exacto') {
           let sum = 0;
-          checked.forEach(m => { const v = round2(parseDec(document.querySelector(`[data-sval="${m}"]`)?.value)); splits[m] = v; sum += v; });
+          checked.forEach(m => { const v = round2(parseDec(svalInputs.find(el => el.dataset.sval === m)?.value)); splits[m] = v; sum += v; });
           if (Math.abs(sum - amount) > 0.02) return showToast(`La suma (${fmtMoney(sum, g.currency)}) no coincide con ${fmtMoney(amount, g.currency)}`, 'warn');
         } else {
-          const weights = checked.map(m => Math.max(0, parseDec(document.querySelector(`[data-sval="${m}"]`)?.value) || 0));
+          const weights = checked.map(m => Math.max(0, parseDec(svalInputs.find(el => el.dataset.sval === m)?.value) || 0));
           const totW = weights.reduce((s, w) => s + w, 0) || 1;
           let acc = 0;
           checked.forEach((m, i) => {
@@ -4909,10 +5002,10 @@
         }
         obj.splitMode = gtxSplitMode;
         obj.splits = splits;
-        const myPart = splits['Yo'] ?? 0;
+        const myPart = splits[getGroupMeName(g)] ?? 0;
         const linkChecked = document.getElementById('gtx-link-personal').checked;
         if (linkChecked && myPart > 0) {
-          const existingPtx = prevExp?.linkedPersonalTxId ? state.transactions.find(t => t.id === prevExp.linkedPersonalTxId) : null;
+          const existingPtx = obj.linkedPersonalTxId ? state.transactions.find(t => t.id === obj.linkedPersonalTxId) : null;
           if (existingPtx) {
             existingPtx.amount = myPart;
             existingPtx.date = obj.date;
@@ -4924,6 +5017,10 @@
             state.transactions.unshift(ptx);
             obj.linkedPersonalTxId = ptx.id;
           }
+        } else if (obj.linkedPersonalTxId) {
+          markDeleted(obj.linkedPersonalTxId);
+          state.transactions = state.transactions.filter(t => t.id !== obj.linkedPersonalTxId);
+          obj.linkedPersonalTxId = '';
         }
       }
       const idx = g.expenses.findIndex(x => x.id === obj.id);
@@ -4932,16 +5029,34 @@
       closeModal('modal-grp-tx');
       saveState('Gasto guardado');
     });
+    let lastDeletedGtx = null;
     document.getElementById('btn-gtx-del').addEventListener('click', () => {
       const g = state.groups.find(x => x.id === activeGroupId);
       const id = document.getElementById('gtx-id').value;
-      if (g) {
-        markDeleted(id);
-        g.expenses = g.expenses.filter(x => x.id !== id);
-        touchItem(g);
+      const exp = g?.expenses.find(x => x.id === id);
+      if (!g || !exp) return;
+      let linkedTx = null;
+      if (exp.linkedPersonalTxId) {
+        linkedTx = state.transactions.find(t => t.id === exp.linkedPersonalTxId) || null;
+        markDeleted(exp.linkedPersonalTxId);
+        state.transactions = state.transactions.filter(t => t.id !== exp.linkedPersonalTxId);
       }
+      lastDeletedGtx = { groupId: g.id, exp, linkedTx };
+      markDeleted(id);
+      g.expenses = g.expenses.filter(x => x.id !== id);
+      touchItem(g);
       closeModal('modal-grp-tx');
-      saveState('Gasto eliminado');
+      saveState();
+      showToast('Gasto eliminado', 'ok', () => {
+        const grp = state.groups.find(x => x.id === lastDeletedGtx?.groupId);
+        if (grp && lastDeletedGtx?.exp) {
+          grp.expenses.unshift(touchItem(lastDeletedGtx.exp));
+          touchItem(grp);
+          if (lastDeletedGtx.linkedTx) state.transactions.unshift(touchItem(lastDeletedGtx.linkedTx));
+          lastDeletedGtx = null;
+          saveState('Gasto restaurado');
+        }
+      });
     });
     document.getElementById('btn-grp-share').addEventListener('click', async () => {
       const g = state.groups.find(x => x.id === activeGroupId); if (!g) return;
@@ -5057,6 +5172,8 @@
       g.emoji = document.getElementById('gd-edit-emoji').value.trim() || g.emoji;
       g.type = document.getElementById('gd-edit-type').value;
       g.currency = document.getElementById('gd-edit-currency').value;
+      const meVal = document.getElementById('gd-edit-me')?.value;
+      if (meVal && g.members.includes(meVal)) g.meMember = meVal;
       touchItem(g);
       saveState('Grupo actualizado');
     });
@@ -5218,18 +5335,32 @@
       saveState('Registro guardado');
     });
 
+    let lastDeletedSingleVlog = null;
     document.getElementById('btn-vlog-del').addEventListener('click', () => {
       const id = document.getElementById('vlog-id').value;
       const prev = state.vehicleLogs.find(x => x.id === id);
-      if (prev?.linkedPersonalTxId) {
+      if (!prev) return;
+      let linkedTx = null;
+      if (prev.linkedPersonalTxId) {
+        linkedTx = state.transactions.find(t => t.id === prev.linkedPersonalTxId) || null;
         markDeleted(prev.linkedPersonalTxId);
         state.transactions = state.transactions.filter(t => t.id !== prev.linkedPersonalTxId);
       }
+      lastDeletedSingleVlog = { log: prev, linkedTx };
       markDeleted(id);
       state.vehicleLogs = state.vehicleLogs.filter(x => x.id !== id);
-      if (prev?.vehicleId) recalcVehicleOdometer(prev.vehicleId);
+      if (prev.vehicleId) recalcVehicleOdometer(prev.vehicleId);
       closeModal('modal-vlog');
-      saveState('Registro eliminado');
+      saveState();
+      showToast('Registro eliminado', 'ok', () => {
+        if (lastDeletedSingleVlog?.log) {
+          state.vehicleLogs.unshift(touchItem(lastDeletedSingleVlog.log));
+          if (lastDeletedSingleVlog.linkedTx) state.transactions.unshift(touchItem(lastDeletedSingleVlog.linkedTx));
+          if (lastDeletedSingleVlog.log.vehicleId) recalcVehicleOdometer(lastDeletedSingleVlog.log.vehicleId);
+          lastDeletedSingleVlog = null;
+          saveState('Registro restaurado');
+        }
+      });
     });
 
     document.getElementById('btn-new-rem').addEventListener('click', () => {
@@ -5263,6 +5394,8 @@
       state.settings.currency = document.getElementById('set-currency').value;
       state.settings.monthlyBudget = parseDec(document.getElementById('set-budget').value);
       state.settings.monthlySavingGoal = parseDec(document.getElementById('set-saving-goal').value);
+      state.settings.autoBudgetFromPayroll = !!document.getElementById('set-auto-budget')?.checked;
+      if (state.settings.autoBudgetFromPayroll) syncMonthlyBudgetFromPayroll();
       state.settingsUpdatedAt = Date.now();
       saveState('Preferencias guardadas');
     });
@@ -5280,9 +5413,11 @@
     document.getElementById('input-import-json').addEventListener('change', (e) => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
+      r.onload = async () => {
         try {
-          state = normalizeState(JSON.parse(r.result));
+          const parsed = normalizeState(JSON.parse(r.result));
+          if (!(await askConfirm('Importar copia JSON', 'Se reemplazarán tus datos actuales por los del archivo seleccionado. ¿Continuar?'))) return;
+          state = parsed;
           state.updatedAt = Date.now();
           state.settingsUpdatedAt = Date.now();
           saveState('Datos importados');
@@ -6031,16 +6166,22 @@
     document.getElementById('btn-eci-card-prev').addEventListener('click', () => {
       const curCycle = getEciCycleForDate(todayISO());
       const prevCycle = getEciCycleBounds(addMonthsYM(curCycle.startYM, -1));
+      const mSel = document.getElementById('eci-month-filter');
+      if (![...mSel.options].some(o => o.value === prevCycle.key)) {
+        mSel.add(new Option(fmtEciCycleLabel(prevCycle.startYM), prevCycle.key));
+      }
+      mSel.value = prevCycle.key;
       activeEciTab = 'compras';
-      renderEci();
-      document.getElementById('eci-month-filter').value = prevCycle.key;
       renderEci();
     });
     document.getElementById('btn-eci-card-cur').addEventListener('click', () => {
       const curCycle = getEciCycleForDate(todayISO());
+      const mSel = document.getElementById('eci-month-filter');
+      if (![...mSel.options].some(o => o.value === curCycle.key)) {
+        mSel.add(new Option(fmtEciCycleLabel(curCycle.startYM), curCycle.key));
+      }
+      mSel.value = curCycle.key;
       activeEciTab = 'compras';
-      renderEci();
-      document.getElementById('eci-month-filter').value = curCycle.key;
       renderEci();
     });
     document.getElementById('form-eci-limit').addEventListener('submit', (e) => {
@@ -6175,24 +6316,44 @@
       saveState(pendingId ? 'Compra ECI confirmada' : (idx >= 0 ? 'Compra ECI actualizada' : 'Compra ECI guardada'));
     });
 
+    let lastDeletedEciModalItem = null;
     document.getElementById('btn-eci-p-del').addEventListener('click', () => {
       const id = document.getElementById('eci-p-id').value;
       const pendingId = document.getElementById('eci-p-pending-id').value;
       if (pendingId) {
+        const pend = state.eciPending.find(x => x.id === pendingId);
+        lastDeletedEciModalItem = pend ? { kind: 'pending', item: pend } : null;
         markDeleted(pendingId);
         state.eciPending = state.eciPending.filter(x => x.id !== pendingId);
         closeModal('modal-eci-confirm');
-        saveState('Compra pendiente descartada');
+        saveState();
+        showToast('Compra pendiente descartada', 'ok', () => {
+          if (lastDeletedEciModalItem?.kind === 'pending') {
+            state.eciPending.unshift(touchItem(lastDeletedEciModalItem.item));
+            lastDeletedEciModalItem = null;
+            saveState('Compra pendiente restaurada');
+          }
+        });
         return;
       }
       const prev = state.eciPurchases.find(x => x.id === id);
       if (prev) {
+        const linkedTx = prev.linkedTxId ? state.transactions.find(t => t.id === prev.linkedTxId) : null;
+        lastDeletedEciModalItem = { kind: 'purchase', item: prev, linkedTx };
         markDeleted(id, prev.linkedTxId || null);
         state.eciPurchases = state.eciPurchases.filter(x => x.id !== id);
         if (prev.linkedTxId) state.transactions = state.transactions.filter(t => t.id !== prev.linkedTxId);
       }
       closeModal('modal-eci-confirm');
-      saveState('Compra ECI eliminada');
+      saveState();
+      showToast('Compra ECI eliminada', 'ok', () => {
+        if (lastDeletedEciModalItem?.kind === 'purchase') {
+          state.eciPurchases.unshift(touchItem(lastDeletedEciModalItem.item));
+          if (lastDeletedEciModalItem.linkedTx) state.transactions.unshift(touchItem(lastDeletedEciModalItem.linkedTx));
+          lastDeletedEciModalItem = null;
+          saveState('Compra ECI restaurada');
+        }
+      });
     });
 
     document.querySelectorAll('.eci-pl-preset').forEach(b => b.addEventListener('click', () => {
@@ -6653,7 +6814,7 @@
       switchView('grupos');
       initCloud();
     } else {
-      if (ensureEciInstallmentTransactions() || syncEciLinkedTxDates() || ensureBankTransactions() || syncMonthlyBudgetFromPayroll()) persistLocal();
+      if (runAutoMaintenance()) persistLocal();
       applyThemeIcons();
       switchView('resumen');
       updateSyncUI();
