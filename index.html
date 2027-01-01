@@ -2618,6 +2618,7 @@
     let charts = {};
     let lastDeletedTx = null;
     let lastDeletedVlogs = [];
+    let lastDeletedEciPurchases = [];
 
     // Firebase opcional y estado de sincronización
     let fbApp = null, fbAuth = null, fbDb = null, fbUser = null;
@@ -3655,9 +3656,18 @@
       }).join('');
       grid.querySelectorAll('[data-edit-goal]').forEach(b => b.onclick = () => openGoalModal(getGoal(b.dataset.editGoal)));
       grid.querySelectorAll('[data-del-goal]').forEach(b => b.onclick = async () => {
-        if (!(await askConfirm('Eliminar hucha', '¿Seguro que quieres eliminar esta hucha?'))) return;
-        markDeleted(b.dataset.delGoal);
-        state.goals = state.goals.filter(g => g.id !== b.dataset.delGoal);
+        const gid = b.dataset.delGoal;
+        const goalTxIds = state.transactions.filter(t => t.goalId === gid).map(t => t.id);
+        const msg = goalTxIds.length
+          ? `¿Seguro que quieres eliminar esta hucha? Se borrarán también sus ${goalTxIds.length} movimiento${goalTxIds.length === 1 ? '' : 's'} de ahorro asociados.`
+          : '¿Seguro que quieres eliminar esta hucha?';
+        if (!(await askConfirm('Eliminar hucha', msg))) return;
+        markDeleted(gid, goalTxIds);
+        state.goals = state.goals.filter(g => g.id !== gid);
+        if (goalTxIds.length) {
+          const dropSet = new Set(goalTxIds);
+          state.transactions = state.transactions.filter(t => !dropSet.has(t.id));
+        }
         saveState('Hucha eliminada');
       });
       grid.querySelectorAll('[data-goal-aporte]').forEach(b => b.onclick = () => openTxModal(null, 'ahorro', b.dataset.goalAporte, 'aporte'));
@@ -4203,16 +4213,23 @@
         </div>`).join('');
       box.querySelectorAll('[data-edit-veh]').forEach(b => b.onclick = () => openVehModal(state.vehicles.find(x => x.id === b.dataset.editVeh)));
       box.querySelectorAll('[data-del-veh]').forEach(b => b.onclick = async () => {
-        if (!(await askConfirm('Eliminar vehículo', 'Se borrarán también sus registros y alertas.'))) return;
+        if (!(await askConfirm('Eliminar vehículo', 'Se borrarán también sus registros, alertas y movimientos vinculados.'))) return;
         const id = b.dataset.delVeh;
+        const logsToDrop = state.vehicleLogs.filter(x => x.vehicleId === id);
+        const linkedTxIds = logsToDrop.map(x => x.linkedPersonalTxId).filter(Boolean);
         markDeleted(
           id,
-          state.vehicleLogs.filter(x => x.vehicleId === id).map(x => x.id),
-          state.vehicleReminders.filter(x => x.vehicleId === id).map(x => x.id)
+          logsToDrop.map(x => x.id),
+          state.vehicleReminders.filter(x => x.vehicleId === id).map(x => x.id),
+          linkedTxIds
         );
         state.vehicles = state.vehicles.filter(x => x.id !== id);
         state.vehicleLogs = state.vehicleLogs.filter(x => x.vehicleId !== id);
         state.vehicleReminders = state.vehicleReminders.filter(x => x.vehicleId !== id);
+        if (linkedTxIds.length) {
+          const dropSet = new Set(linkedTxIds);
+          state.transactions = state.transactions.filter(t => !dropSet.has(t.id));
+        }
         activeVehicleId = state.vehicles[0]?.id || 'todos';
         saveState('Vehículo eliminado');
       });
@@ -4230,9 +4247,17 @@
           ${esc(c.emoji)} ${esc(c.name)} <span class="text-[10px] text-slate-400">(${c.type})</span>
           <button type="button" data-del-cat="${c.id}" class="text-slate-400 hover:text-rose-500">×</button>
         </span>`).join('');
-      box.querySelectorAll('[data-del-cat]').forEach(b => b.onclick = () => {
-        markDeleted(b.dataset.delCat);
-        state.categories = state.categories.filter(x => x.id !== b.dataset.delCat);
+      box.querySelectorAll('[data-del-cat]').forEach(b => b.onclick = async () => {
+        const cid = b.dataset.delCat;
+        const inUse =
+          (state.transactions || []).filter(t => t.categoryId === cid).length +
+          (state.eciPurchases || []).filter(p => p.categoryId === cid).length +
+          (state.eciPlans || []).filter(p => p.categoryId === cid).length +
+          (state.bankFixed || []).filter(f => f.categoryId === cid).length +
+          (state.bankLoans || []).filter(l => l.categoryId === cid).length;
+        if (inUse > 0 && !(await askConfirm('Eliminar categoría', `Esta categoría está en uso en ${inUse} registro${inUse === 1 ? '' : 's'}. Si la eliminas, pasarán a "Otros".`))) return;
+        markDeleted(cid);
+        state.categories = state.categories.filter(x => x.id !== cid);
         saveState('Categoría eliminada');
       });
       updateSyncUI();
@@ -4649,6 +4674,13 @@
             touchItem(vl);
           }
         });
+        (state.eciPurchases || []).forEach(p => {
+          if (p.linkedTxId === obj.id) {
+            p.amount = obj.amount;
+            if (obj.categoryId) p.categoryId = obj.categoryId;
+            touchItem(p);
+          }
+        });
       } else {
         state.transactions.unshift(obj);
       }
@@ -4664,8 +4696,15 @@
       lastDeletedTx = state.transactions.splice(idx, 1)[0];
       lastDeletedVlogs = (state.vehicleLogs || []).filter(vl => vl.linkedPersonalTxId === id);
       if (lastDeletedVlogs.length) {
+        const affectedVehIds = [...new Set(lastDeletedVlogs.map(vl => vl.vehicleId))];
         markDeleted(...lastDeletedVlogs.map(vl => vl.id));
         state.vehicleLogs = state.vehicleLogs.filter(vl => vl.linkedPersonalTxId !== id);
+        affectedVehIds.forEach(recalcVehicleOdometer);
+      }
+      lastDeletedEciPurchases = (state.eciPurchases || []).filter(p => p.linkedTxId === id);
+      if (lastDeletedEciPurchases.length) {
+        markDeleted(...lastDeletedEciPurchases.map(p => p.id));
+        state.eciPurchases = state.eciPurchases.filter(p => p.linkedTxId !== id);
       }
       markDeleted(id);
       syncMonthlyBudgetFromPayroll();
@@ -4676,8 +4715,14 @@
           state.transactions.unshift(touchItem(lastDeletedTx));
           lastDeletedTx = null;
           if (lastDeletedVlogs.length) {
+            const affectedVehIds = [...new Set(lastDeletedVlogs.map(vl => vl.vehicleId))];
             lastDeletedVlogs.forEach(vl => state.vehicleLogs.unshift(touchItem(vl)));
+            affectedVehIds.forEach(recalcVehicleOdometer);
             lastDeletedVlogs = [];
+          }
+          if (lastDeletedEciPurchases.length) {
+            lastDeletedEciPurchases.forEach(p => state.eciPurchases.unshift(touchItem(p)));
+            lastDeletedEciPurchases = [];
           }
           syncMonthlyBudgetFromPayroll();
           saveState('Restaurado');
@@ -4999,6 +5044,18 @@
       saveState(idx >= 0 ? 'Vehículo actualizado' : 'Vehículo añadido');
     });
 
+    function recalcVehicleOdometer(vehId) {
+      const veh = state.vehicles.find(v => v.id === vehId);
+      if (!veh) return;
+      const maxOdo = (state.vehicleLogs || [])
+        .filter(l => l.vehicleId === vehId && Number(l.odometer) > 0)
+        .reduce((m, l) => Math.max(m, Number(l.odometer)), 0);
+      if (maxOdo > 0 && Number(veh.odometer || 0) !== maxOdo) {
+        veh.odometer = maxOdo;
+        touchItem(veh);
+      }
+    }
+
     function ensureFuelPersonalCategory(veh) {
       const vName = String(veh?.name || '').toLowerCase();
       const vFuel = String(veh?.fuel || '').toLowerCase();
@@ -5089,6 +5146,7 @@
       }
       markDeleted(id);
       state.vehicleLogs = state.vehicleLogs.filter(x => x.id !== id);
+      if (prev?.vehicleId) recalcVehicleOdometer(prev.vehicleId);
       closeModal('modal-vlog');
       saveState('Registro eliminado');
     });
