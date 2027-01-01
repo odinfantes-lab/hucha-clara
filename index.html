@@ -372,10 +372,11 @@
             </div>
             <div
               class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Tasa de ahorro</p>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Margen mensual</p>
               <p id="kpi-rate"
                 class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums mt-1 truncate">
                 0 %</p>
+              <p id="kpi-rate-sub" class="text-[10px] text-slate-400 truncate mt-0.5">En huchas: 0,00 €</p>
             </div>
             <div
               class="min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
@@ -599,6 +600,14 @@
               <button type="button" data-mov-source="manual"
                 class="mov-source-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition">Manuales</button>
             </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" data-mov-kind="todos"
+                class="mov-kind-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition">Todos</button>
+              <button type="button" data-mov-kind="variables"
+                class="mov-kind-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition">Variables (compras reales)</button>
+              <button type="button" data-mov-kind="fijos"
+                class="mov-kind-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition">Fijos y automáticos</button>
+            </div>
           </div>
 
           <!-- Resumen de filtrados -->
@@ -624,6 +633,12 @@
 
           <!-- Listado agrupado por fecha -->
           <div id="mov-list" class="space-y-4"></div>
+          <div id="mov-load-more-wrap" class="hidden text-center pt-1">
+            <button type="button" id="btn-mov-load-more"
+              class="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-xs font-bold shadow-sm transition">
+              Cargar más movimientos
+            </button>
+          </div>
         </div>
       </div>
 
@@ -815,10 +830,8 @@
                 conectarlo gratis en 2 minutos con la app <strong>Atajos</strong> de tu iPhone:
               </p>
               <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal pl-4">
-                <li>Abre <strong>Atajos → Automatización → +</strong> y elige <strong>Transacción</strong> (al pagar con
-                  Apple Pay con tu tarjeta ECI) o <strong>Correo / Mensaje</strong> de El Corte Inglés.</li>
-                <li>Añade la acción <strong>Abrir URL</strong> usando este enlace (sustituyendo importe y comercio con
-                  las variables del atajo):</li>
+                <li>Abre <strong>Atajos → Automatización → +</strong> y elige <strong>Transacción</strong> (Wallet / Apple Pay) o <strong>Correo</strong>.</li>
+                <li>Añade <strong>Codificar con URL</strong> para las variables y luego <strong>Abrir URL</strong>. Parámetros admitidos: <code>origen</code> (<code>applepay</code> o <code>email</code>), <code>importe</code> (o <code>eci_amount</code>), <code>concepto</code> (o <code>eci_desc</code>), <code>tarjeta</code>, <code>fecha</code> (o <code>eci_date</code>) y <code>texto</code>:</li>
               </ol>
               <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-mono break-all select-all"
                 id="eci-shortcut-url-preview"></div>
@@ -1098,12 +1111,12 @@
 
                   <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-2.5">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Participantes</h4>
-                    <div class="flex gap-2">
+                    <form id="form-gd-add-member" class="flex gap-2">
                       <input id="gd-new-member" type="text" placeholder="Nombre del participante"
                         class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-                      <button type="button" id="btn-gd-add-member"
+                      <button type="submit" id="btn-gd-add-member"
                         class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Añadir</button>
-                    </div>
+                    </form>
                     <div id="gd-members-list" class="flex flex-wrap gap-2"></div>
                   </div>
 
@@ -1652,7 +1665,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Importe</label>
-            <input id="tx-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="0,00"
+            <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0,00"
               class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl font-extrabold text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div id="tx-cat-wrap">
@@ -1716,7 +1729,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Objetivo (€)</label>
-              <input id="goal-target" type="number" step="0.01" min="0.01" required
+              <input id="goal-target" type="text" inputmode="decimal" required
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold tabular-nums" />
             </div>
             <div>
@@ -1823,7 +1836,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Importe</label>
-              <input id="gtx-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required
+              <input id="gtx-amount" type="text" inputmode="decimal" required
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-extrabold tabular-nums" />
             </div>
           </div>
@@ -1955,6 +1968,11 @@
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold tabular-nums" />
             </div>
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Categoría en Movimientos (al vincular repostaje)</label>
+            <select id="veh-fuel-cat"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+          </div>
           <button type="submit"
             class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">Guardar
             vehículo</button>
@@ -2008,17 +2026,17 @@
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label id="vlog-unit-lbl" class="block text-[11px] font-semibold text-slate-500 mb-1">Litros</label>
-                <input id="vlog-liters" type="number" step="0.01" min="0" inputmode="decimal"
+                <input id="vlog-liters" type="text" inputmode="decimal"
                   class="w-full px-2 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-sm font-bold text-center tabular-nums" />
               </div>
               <div>
                 <label id="vlog-price-lbl" class="block text-[11px] font-semibold text-slate-500 mb-1">€/L</label>
-                <input id="vlog-price" type="number" step="0.001" min="0" inputmode="decimal"
+                <input id="vlog-price" type="text" inputmode="decimal"
                   class="w-full px-2 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-sm font-bold text-center tabular-nums" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Total €</label>
-                <input id="vlog-total" type="number" step="0.01" min="0" inputmode="decimal"
+                <input id="vlog-total" type="text" inputmode="decimal"
                   class="w-full px-2 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-sm font-bold text-center tabular-nums" />
               </div>
             </div>
@@ -2032,7 +2050,7 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Importe (€)</label>
-                <input id="vlog-amount" type="number" step="0.01" min="0" inputmode="decimal"
+                <input id="vlog-amount" type="text" inputmode="decimal"
                   class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-extrabold tabular-nums" />
               </div>
               <div>
@@ -2146,7 +2164,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Importe a confirmar (€)</label>
-            <input id="eci-p-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required
+            <input id="eci-p-amount" type="text" inputmode="decimal" required
               placeholder="0,00"
               class="w-full px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-2xl font-extrabold text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
@@ -2227,7 +2245,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Cuantía total (€)</label>
-              <input id="eci-pl-total" type="number" step="0.01" min="0.01" inputmode="decimal" required
+              <input id="eci-pl-total" type="text" inputmode="decimal" required
                 placeholder="600,00"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
             </div>
@@ -2324,7 +2342,7 @@
         <form id="form-eci-limit" class="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Límite mensual disponible (€)</label>
-            <input id="eci-limit-input" type="number" step="0.01" min="0" inputmode="decimal" required
+            <input id="eci-limit-input" type="text" inputmode="decimal" required
               class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl font-extrabold text-center tabular-nums" />
           </div>
           <button type="submit"
@@ -2365,7 +2383,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Importe mensual (€)</label>
-              <input id="bfix-amount" type="number" step="0.01" min="0.01" inputmode="decimal" required
+              <input id="bfix-amount" type="text" inputmode="decimal" required
                 placeholder="0,00"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
             </div>
@@ -2433,7 +2451,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Cuota mensual (€)</label>
-              <input id="bloan-monthly" type="number" step="0.01" min="0.01" inputmode="decimal" required
+              <input id="bloan-monthly" type="text" inputmode="decimal" required
                 placeholder="250,00"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base font-extrabold tabular-nums" />
             </div>
@@ -2649,6 +2667,8 @@
     let currentView = 'resumen';
     let movFilterType = 'todos';
     let movFilterSource = 'todos';
+    let movFilterKind = 'todos';
+    let movPageSize = 50;
     let resMonth = '';
     let activeResTab = 'rapida';
     let txModalType = 'gasto';
@@ -2772,8 +2792,30 @@
       ids.flat().filter(Boolean).forEach(id => { state.deleted[id] = now; });
     }
 
-    function cleanForFirestore(obj) {
-      return JSON.parse(JSON.stringify(obj));
+    function cleanForFirestore(val) {
+      if (val === undefined) return undefined;
+      if (val === null || typeof val !== 'object') return val;
+      if (Array.isArray(val)) return val.map(cleanForFirestore).filter(v => v !== undefined);
+      const out = {};
+      Object.keys(val).forEach(k => {
+        const v = cleanForFirestore(val[k]);
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+
+    let warnedFirestoreSize = false;
+    function checkFirestoreSizeWarning(obj) {
+      try {
+        const bytes = new Blob([JSON.stringify(obj)]).size;
+        if (bytes >= 768000) {
+          console.warn(`Tamaño del estado cercano al límite de 1 MiB de Firestore: ${(bytes / 1024).toFixed(0)} KB`);
+          if (!warnedFirestoreSize) {
+            warnedFirestoreSize = true;
+            showToast(`Tus datos ocupan ${(bytes / 1024).toFixed(0)} KB (cerca del límite de 1 MB en la nube).`, 'warn');
+          }
+        }
+      } catch (_) { }
     }
 
     function parseFirebaseConfig(rawText) {
@@ -2793,17 +2835,24 @@
       return cfg.apiKey && cfg.projectId ? cfg : null;
     }
 
+    let hashConfigChecked = false;
+    let cachedHashConfig = null;
     function readConfigFromHash() {
+      if (hashConfigChecked) return cachedHashConfig;
+      hashConfigChecked = true;
       try {
         const h = window.location.hash || '';
         const m = h.match(/cfg=([^&]+)/);
         if (!m) return null;
-        const json = decodeURIComponent(escape(atob(decodeURIComponent(m[1]))));
+        const bin = atob(decodeURIComponent(m[1]));
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        const json = new TextDecoder().decode(bytes);
         const cfg = parseFirebaseConfig(json);
         if (cfg) {
           localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg));
           history.replaceState(null, '', window.location.pathname + window.location.search);
           showToast('Configuración de nube importada en este dispositivo');
+          cachedHashConfig = cfg;
           return cfg;
         }
       } catch (e) { console.warn('Hash cfg inválido:', e); }
@@ -3087,7 +3136,7 @@
     }
 
     function sanitizeSharedGroup(g) {
-      return {
+      return cleanForFirestore({
         shareId: g.shareId,
         id: g.id,
         name: g.name || 'Grupo',
@@ -3095,17 +3144,41 @@
         type: g.type || 'viaje',
         currency: g.currency || 'EUR',
         members: Array.isArray(g.members) ? g.members : ['Yo'],
+        meMember: g.meMember || '',
         expenses: Array.isArray(g.expenses) ? g.expenses : [],
+        deleted: (g.deleted && typeof g.deleted === 'object') ? g.deleted : {},
         coverImage: safeImageSrc(g.coverImage),
         updatedAt: Number(g.updatedAt) || Date.now()
-      };
+      });
+    }
+
+    function mergeSharedGroupData(localG, remoteG) {
+      const mergedDeleted = { ...(localG?.deleted || {}), ...(remoteG?.deleted || {}) };
+      const mergedExpenses = mergeCollection(localG?.expenses || [], remoteG?.expenses || [], mergedDeleted, 0);
+      const localNewer = Number(localG?.updatedAt || 0) >= Number(remoteG?.updatedAt || 0);
+      const base = localNewer ? (localG || remoteG) : (remoteG || localG);
+      const membersSet = new Set([...(remoteG?.members || []), ...(localG?.members || [])]);
+      return sanitizeSharedGroup({
+        ...base,
+        shareId: localG?.shareId || remoteG?.shareId,
+        id: localG?.id || remoteG?.id,
+        members: membersSet.size ? [...membersSet] : ['Yo'],
+        expenses: mergedExpenses,
+        deleted: mergedDeleted,
+        updatedAt: Math.max(Number(localG?.updatedAt || 0), Number(remoteG?.updatedAt || 0))
+      });
     }
 
     async function pushSharedGroup(g) {
       if (!g?.shareId || !fbDb || !navigator.onLine) return;
       try {
-        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-        await setDoc(doc(fbDb, 'shared_groups', g.shareId), sanitizeSharedGroup(g));
+        const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const ref = doc(fbDb, 'shared_groups', g.shareId);
+        await runTransaction(fbDb, async (tx) => {
+          const snap = await tx.get(ref);
+          const payload = snap.exists() ? mergeSharedGroupData(g, snap.data()) : sanitizeSharedGroup(g);
+          tx.set(ref, payload);
+        });
         const stEl = document.getElementById('guest-sync-status');
         if (stEl) stEl.textContent = 'Sincronizado';
       } catch (e) {
@@ -3129,14 +3202,17 @@
           }
           const remote = snap.data();
           if (guestShareId) {
-            state.groups = [remote];
-            activeGroupId = remote.id;
+            const cur = state.groups[0];
+            const merged = cur && cur.shareId === shareId ? mergeSharedGroupData(cur, remote) : sanitizeSharedGroup(remote);
+            state.groups = [merged];
+            activeGroupId = merged.id;
             if (stEl) stEl.textContent = 'En directo';
             renderGrupos();
           } else {
             const idx = state.groups.findIndex(x => x.shareId === shareId);
-            if (idx >= 0 && Number(remote.updatedAt || 0) > Number(state.groups[idx].updatedAt || 0)) {
-              state.groups[idx] = { ...state.groups[idx], ...remote, id: state.groups[idx].id };
+            if (idx >= 0) {
+              const merged = mergeSharedGroupData(state.groups[idx], remote);
+              state.groups[idx] = { ...state.groups[idx], ...merged, id: state.groups[idx].id };
               persistLocal();
               renderGrupos();
             }
@@ -3170,7 +3246,9 @@
           state = merged;
           const instChanged = runAutoMaintenance();
           if (needsRemotePush || state.pendingSync || instChanged) {
-            await setDoc(ref, cleanForFirestore({ ...state, pendingSync: false }));
+            const payload = cleanForFirestore({ ...state, pendingSync: false });
+            checkFirestoreSizeWarning(payload);
+            await setDoc(ref, payload);
           }
           state.pendingSync = false;
           state.lastSyncedAt = Date.now();
@@ -3178,7 +3256,9 @@
           if (needsLocalUpdate || instChanged) renderAll();
         } else {
           runAutoMaintenance();
-          await setDoc(ref, cleanForFirestore({ ...state, pendingSync: false }));
+          const payload = cleanForFirestore({ ...state, pendingSync: false });
+          checkFirestoreSizeWarning(payload);
+          await setDoc(ref, payload);
           state.pendingSync = false;
           state.lastSyncedAt = Date.now();
           persistLocal();
@@ -3375,6 +3455,7 @@
       const targetBudget = round2(Number(payrolls[0].amount) * 0.60);
       if (Number(state.settings.monthlyBudget) !== targetBudget) {
         state.settings.monthlyBudget = targetBudget;
+        state.settingsUpdatedAt = Date.now();
         return true;
       }
       return false;
@@ -3383,8 +3464,7 @@
     function isInitialSavingTx(t) {
       if (!t || t.type !== 'ahorro') return false;
       if (t.isInitialSaving) return true;
-      const note = String(t.note || '').toLowerCase();
-      return note.includes('ahorro previo') || (Math.abs(Number(t.amount) - 7636.99) < 0.01 && note.includes('previo'));
+      return String(t.note || '').toLowerCase().includes('ahorro previo');
     }
 
     function renderResumen() {
@@ -3419,9 +3499,13 @@
       document.getElementById('kpi-expense').textContent = fmtMoney(exp);
       const rate = inc > 0 ? Math.round(((inc - exp) / inc) * 100) : 0;
       document.getElementById('kpi-rate').textContent = `${rate} %`;
+      const rateSubEl = document.getElementById('kpi-rate-sub');
+      if (rateSubEl) rateSubEl.textContent = `Ahorro a huchas: ${fmtMoney(savMonth)}`;
       const budget = Number(state.settings.monthlyBudget) || 0;
       const budgetLeft = round2(budget - exp);
-      document.getElementById('kpi-budget-left').textContent = fmtMoney(budgetLeft);
+      const bLeftEl = document.getElementById('kpi-budget-left');
+      bLeftEl.textContent = fmtMoney(budgetLeft);
+      bLeftEl.className = `text-xl sm:text-2xl font-extrabold tabular-nums mt-1 truncate ${budgetLeft < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`;
 
       // Barras
       const bPct = budget > 0 ? Math.min(100, Math.round((exp / budget) * 100)) : 0;
@@ -3485,14 +3569,16 @@
         byCat[cat.name].val += Number(t.amount);
       });
       const usedSliceColors = new Set();
-      const catEntries = Object.entries(byCat).map(([name, info]) => {
-        let col = String(info.color || '').trim();
-        if (!col || usedSliceColors.has(col.toUpperCase())) {
-          col = pickUniqueCategoryColor(usedSliceColors);
-        }
-        usedSliceColors.add(col.toUpperCase());
-        return [name, { val: info.val, color: col }];
-      });
+      const catEntries = Object.entries(byCat)
+        .filter(([, info]) => info.val > 0)
+        .map(([name, info]) => {
+          let col = String(info.color || '').trim();
+          if (!col || usedSliceColors.has(col.toUpperCase())) {
+            col = pickUniqueCategoryColor(usedSliceColors);
+          }
+          usedSliceColors.add(col.toUpperCase());
+          return [name, { val: info.val, color: col }];
+        });
       makeChart('resCat', 'chart-res-categories', {
         type: 'doughnut',
         data: {
@@ -3632,9 +3718,11 @@
 
     function txRowHTML(t) {
       const cat = t.type === 'ahorro' ? { emoji: '🐷', name: getGoal(t.goalId)?.name || 'Hucha', color: '#4F46E5' } : getCat(t.categoryId);
-      const isPos = t.type === 'ingreso' || (t.type === 'ahorro' && t.saveDir !== 'retiro');
-      const amtColor = t.type === 'ahorro' ? 'text-indigo-600 dark:text-indigo-400' : t.type === 'ingreso' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400';
-      const sign = t.type === 'gasto' || t.saveDir === 'retiro' ? '−' : '+';
+      const isRefund = t.type === 'gasto' && Number(t.amount) < 0;
+      const amtColor = t.type === 'ahorro'
+        ? 'text-indigo-600 dark:text-indigo-400'
+        : (t.type === 'ingreso' || isRefund) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400';
+      const sign = (t.type === 'gasto' && !isRefund) || t.saveDir === 'retiro' ? '−' : '+';
       const badge = t.sourceTag ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${esc(t.sourceTag)}</span>` : '';
       return `
         <button type="button" data-edit-tx="${t.id}" class="w-full flex items-center justify-between gap-3 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl px-2 transition">
@@ -3645,14 +3733,18 @@
               <p class="text-[11px] text-slate-500 truncate">${esc(cat.name)} · ${fmtDate(t.date)} ${badge}</p>
             </div>
           </div>
-          <span class="text-sm font-extrabold tabular-nums shrink-0 ${amtColor}">${sign}${fmtMoney(t.amount)}</span>
+          <span class="text-sm font-extrabold tabular-nums shrink-0 ${amtColor}">${sign}${fmtMoney(Math.abs(Number(t.amount)))}</span>
         </button>`;
     }
 
     // --- Render Movimientos ---
-    function renderMovimientos() {
-      const mSel = document.getElementById('mov-month');
+    let lastMovOptionsSig = '';
+    function refreshMovFilterOptions() {
       const months = [...new Set(state.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+      const sig = `${months.join(',')}|${state.categories.map(c => `${c.id}:${c.name}:${c.emoji}`).join(',')}`;
+      if (sig === lastMovOptionsSig) return;
+      lastMovOptionsSig = sig;
+      const mSel = document.getElementById('mov-month');
       const prevM = mSel.value;
       mSel.innerHTML = `<option value="todos">Todos los meses</option>` + months.map(m => `<option value="${m}">${fmtMonth(m)}</option>`).join('');
       if (months.includes(prevM) || prevM === 'todos') mSel.value = prevM;
@@ -3661,6 +3753,13 @@
       const prevC = cSel.value;
       cSel.innerHTML = `<option value="todos">Todas las categorías</option>` + state.categories.map(c => `<option value="${c.id}">${c.emoji} ${esc(c.name)}</option>`).join('');
       if (prevC) cSel.value = prevC;
+    }
+
+    function renderMovimientos(resetPage = false) {
+      if (resetPage) movPageSize = 50;
+      refreshMovFilterOptions();
+      const mSel = document.getElementById('mov-month');
+      const cSel = document.getElementById('mov-category');
 
       document.querySelectorAll('.mov-type-chip').forEach(btn => {
         const active = btn.dataset.movType === movFilterType;
@@ -3670,6 +3769,11 @@
       document.querySelectorAll('.mov-source-chip').forEach(btn => {
         const active = btn.dataset.movSource === movFilterSource;
         btn.className = `mov-source-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+          }`;
+      });
+      document.querySelectorAll('.mov-kind-chip').forEach(btn => {
+        const active = btn.dataset.movKind === movFilterKind;
+        btn.className = `mov-kind-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
           }`;
       });
 
@@ -3687,11 +3791,19 @@
         return true;
       };
 
+      const matchKind = (t) => {
+        const isAuto = !!(t.bankFixedId || t.bankLoanId || t.eciPlanId);
+        if (movFilterKind === 'variables') return !isAuto && !isInitialSavingTx(t);
+        if (movFilterKind === 'fijos') return isAuto;
+        return true;
+      };
+
       const q = (document.getElementById('mov-search').value || '').toLowerCase();
       const fm = mSel.value, fc = cSel.value;
       const list = state.transactions
         .filter(t => movFilterType === 'todos' || t.type === movFilterType)
         .filter(matchSource)
+        .filter(matchKind)
         .filter(t => fm === 'todos' || (t.date || '').startsWith(fm))
         .filter(t => fc === 'todos' || t.categoryId === fc)
         .filter(t => !q || `${t.note || ''} ${getCat(t.categoryId).name}`.toLowerCase().includes(q))
@@ -3704,12 +3816,20 @@
       document.getElementById('mov-sum-net').textContent = fmtMoney(inc - exp);
 
       const container = document.getElementById('mov-list');
+      const loadMoreWrap = document.getElementById('mov-load-more-wrap');
       if (!list.length) {
         container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No hay movimientos con este filtro.</div>`;
+        if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
         return;
       }
+      const visibleList = list.slice(0, movPageSize);
+      if (loadMoreWrap) {
+        loadMoreWrap.classList.toggle('hidden', list.length <= movPageSize);
+        const btnMore = document.getElementById('btn-mov-load-more');
+        if (btnMore) btnMore.textContent = `Cargar más movimientos (${visibleList.length} de ${list.length})`;
+      }
       const byDate = {};
-      list.forEach(t => { (byDate[t.date] = byDate[t.date] || []).push(t); });
+      visibleList.forEach(t => { (byDate[t.date] = byDate[t.date] || []).push(t); });
       container.innerHTML = Object.entries(byDate).map(([d, items]) => `
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-sm">
           <p class="text-[11px] font-bold text-slate-500 px-2 pb-1 uppercase tracking-wider">${fmtDate(d)}</p>
@@ -4060,7 +4180,12 @@
       ['historial', 'informes', 'recordatorios', 'utilidades'].forEach(t => document.getElementById(`veh-panel-${t}`).classList.toggle('hidden', t !== activeVehicleTab));
 
       const scoped = activeVehicleId === 'todos' ? state.vehicleLogs : state.vehicleLogs.filter(l => l.vehicleId === activeVehicleId);
-      renderVehHistorial(scoped);
+      const exportVehBtn = document.getElementById('btn-veh-export-csv');
+      if (exportVehBtn) {
+        const curVeh = state.vehicles.find(v => v.id === activeVehicleId);
+        exportVehBtn.textContent = activeVehicleId === 'todos' ? 'Exportar todo el garaje' : `Exportar ${curVeh?.name || 'vehículo'} (CSV)`;
+      }
+      if (activeVehicleTab === 'historial') renderVehHistorial(scoped);
       if (activeVehicleTab === 'informes' && currentView === 'vehiculos') renderVehInformes(scoped);
       if (activeVehicleTab === 'recordatorios') renderVehRecordatorios();
       if (activeVehicleTab === 'utilidades') renderVehUtilidades();
@@ -4689,6 +4814,12 @@
       document.getElementById('veh-fuel').value = v ? v.fuel : 'Gasolina';
       document.getElementById('veh-tank').value = v ? v.tank : 50;
       document.getElementById('veh-odo').value = v ? v.odometer : 0;
+      const fcSel = document.getElementById('veh-fuel-cat');
+      if (fcSel) {
+        const expCats = state.categories.filter(c => c.type === 'gasto');
+        fcSel.innerHTML = `<option value="">Automática (según combustible)</option>` + expCats.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
+        fcSel.value = v?.fuelCategoryId && expCats.some(c => c.id === v.fuelCategoryId) ? v.fuelCategoryId : '';
+      }
       openModal('modal-veh');
     }
 
@@ -4792,15 +4923,17 @@
     document.getElementById('btn-fab-desktop').addEventListener('click', handleContextualFab);
 
     // Movimientos events
-    document.querySelectorAll('.mov-type-chip').forEach(b => b.addEventListener('click', () => { movFilterType = b.dataset.movType; renderMovimientos(); }));
-    document.querySelectorAll('.mov-source-chip').forEach(b => b.addEventListener('click', () => { movFilterSource = b.dataset.movSource; renderMovimientos(); }));
+    document.querySelectorAll('.mov-type-chip').forEach(b => b.addEventListener('click', () => { movFilterType = b.dataset.movType; renderMovimientos(true); }));
+    document.querySelectorAll('.mov-source-chip').forEach(b => b.addEventListener('click', () => { movFilterSource = b.dataset.movSource; renderMovimientos(true); }));
+    document.querySelectorAll('.mov-kind-chip').forEach(b => b.addEventListener('click', () => { movFilterKind = b.dataset.movKind; renderMovimientos(true); }));
+    document.getElementById('btn-mov-load-more').addEventListener('click', () => { movPageSize += 50; renderMovimientos(false); });
     document.querySelectorAll('.res-tab-btn').forEach(b => b.addEventListener('click', () => { activeResTab = b.dataset.resTab; renderResumen(); }));
     document.getElementById('btn-res-prev-month').addEventListener('click', () => { resMonth = addMonthsYM(resMonth || monthKey(), -1); renderResumen(); });
     document.getElementById('btn-res-next-month').addEventListener('click', () => { resMonth = addMonthsYM(resMonth || monthKey(), 1); renderResumen(); });
     document.getElementById('btn-res-today-month').addEventListener('click', () => { resMonth = monthKey(); renderResumen(); });
-    document.getElementById('mov-search').addEventListener('input', debounce(renderMovimientos, 180));
-    document.getElementById('mov-month').addEventListener('change', renderMovimientos);
-    document.getElementById('mov-category').addEventListener('change', renderMovimientos);
+    document.getElementById('mov-search').addEventListener('input', debounce(() => renderMovimientos(true), 180));
+    document.getElementById('mov-month').addEventListener('change', () => renderMovimientos(true));
+    document.getElementById('mov-category').addEventListener('change', () => renderMovimientos(true));
     document.getElementById('btn-export-csv').addEventListener('click', exportMovsCSV);
     document.getElementById('btn-export-csv-2').addEventListener('click', exportMovsCSV);
 
@@ -5121,7 +5254,7 @@
         showToast('Resumen copiado');
       }
     });
-    function compressGroupImage(file, maxSide = 900, quality = 0.72) {
+    function compressGroupImage(file, maxSide = 640, quality = 0.65) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
@@ -5177,7 +5310,8 @@
       touchItem(g);
       saveState('Grupo actualizado');
     });
-    document.getElementById('btn-gd-add-member').addEventListener('click', () => {
+    document.getElementById('form-gd-add-member').addEventListener('submit', (e) => {
+      e.preventDefault();
       const g = state.groups.find(x => x.id === activeGroupId);
       const name = document.getElementById('gd-new-member').value.trim();
       if (!g || !name || g.members.includes(name)) return;
@@ -5233,7 +5367,8 @@
         plate: document.getElementById('veh-plate').value.trim().toUpperCase(),
         fuel: document.getElementById('veh-fuel').value,
         tank: parseDec(document.getElementById('veh-tank').value) || 50,
-        odometer: Math.max(0, Number(document.getElementById('veh-odo').value) || 0)
+        odometer: Math.max(0, Number(document.getElementById('veh-odo').value) || 0),
+        fuelCategoryId: document.getElementById('veh-fuel-cat')?.value || ''
       });
       const idx = state.vehicles.findIndex(x => x.id === v.id);
       if (idx >= 0) state.vehicles[idx] = v; else state.vehicles.push(v);
@@ -5255,16 +5390,21 @@
     }
 
     function ensureFuelPersonalCategory(veh) {
-      const vName = String(veh?.name || '').toLowerCase();
+      if (veh?.fuelCategoryId && state.categories.some(c => c.id === veh.fuelCategoryId && c.type === 'gasto')) {
+        return veh.fuelCategoryId;
+      }
       const vFuel = String(veh?.fuel || '').toLowerCase();
       let targetName = '';
       let targetColor = '#F59E0B';
-      if (vName.includes('seat') || vFuel.includes('diésel') || vFuel.includes('diesel')) {
+      if (vFuel.includes('diésel') || vFuel.includes('diesel')) {
         targetName = 'Diésel';
         targetColor = '#0EA5E9';
-      } else if (vName.includes('yamaha') || vName.includes('bmw') || vFuel.includes('gasolina')) {
+      } else if (vFuel.includes('gasolina')) {
         targetName = 'Gasolina';
         targetColor = '#F59E0B';
+      } else if (vFuel.includes('eléctr') || vFuel.includes('electr')) {
+        targetName = 'Carga eléctrica';
+        targetColor = '#10B981';
       }
       if (!targetName) return 'cat-transporte';
       const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -5384,8 +5524,14 @@
       saveState('Recordatorio guardado');
     });
     document.getElementById('btn-veh-export-csv').addEventListener('click', () => {
-      const rows = ['Fecha;Tipo;Odómetro;Categoría;Importe;Lugar', ...state.vehicleLogs.map(l => `${l.date};${l.kind};${l.odometer || ''};"${l.category || ''}";${String(l.amount).replace('.', ',')};"${l.place || ''}"`)];
-      downloadBlob('\uFEFF' + rows.join('\n'), `control-de-gastos-vehiculos-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      const scoped = activeVehicleId === 'todos' ? state.vehicleLogs : state.vehicleLogs.filter(l => l.vehicleId === activeVehicleId);
+      const curVeh = state.vehicles.find(v => v.id === activeVehicleId);
+      const slug = activeVehicleId === 'todos' ? 'garaje' : (curVeh?.name || 'vehiculo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const rows = ['Fecha;Vehículo;Tipo;Odómetro;Categoría;Importe;Lugar', ...scoped.map(l => {
+        const vn = state.vehicles.find(v => v.id === l.vehicleId)?.name || '';
+        return `${l.date};"${vn}";${l.kind};${l.odometer || ''};"${l.category || ''}";${String(l.amount).replace('.', ',')};"${l.place || ''}"`;
+      })];
+      downloadBlob('\uFEFF' + rows.join('\n'), `control-de-gastos-${slug}-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
       showToast('CSV de vehículos exportado');
     });
 
@@ -5481,7 +5627,10 @@
     document.getElementById('btn-cloud-copy-link').addEventListener('click', async () => {
       const cfg = getFirebaseConfig();
       if (!cfg) return;
-      const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))));
+      const bytes = new TextEncoder().encode(JSON.stringify(cfg));
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      const encoded = encodeURIComponent(btoa(bin));
       const base = window.location.href.split('#')[0];
       const url = `${base}#cfg=${encoded}`;
       try {
@@ -5626,6 +5775,7 @@
       let changed = false;
       const curYM = monthKey();
       const validIds = new Set();
+      const txById = new Map((state.transactions || []).map(t => [t.id, t]));
 
       (state.eciPlans || []).forEach(plan => {
         if (!plan || !plan.id || plan.autoCharge === false) return;
@@ -5644,7 +5794,7 @@
           const txNote = `${plan.desc} (Cuota ${idx + 1}/${amounts.length} · ECI)`;
           const txCat = plan.categoryId || 'cat-ocio';
           const txUpdatedAt = baseTs + idx + 1;
-          const existing = state.transactions.find(t => t.id === txId);
+          const existing = txById.get(txId);
           if (existing) {
             if (Number(existing.amount) !== amt || existing.date !== txDate || existing.note !== txNote || existing.categoryId !== txCat) {
               existing.amount = amt;
@@ -5712,14 +5862,16 @@
         if (!tx) return;
         const targetDate = getEciChargeDate(p.date);
         const isAbono = p.kind === 'abono';
-        const targetType = isAbono ? 'ingreso' : 'gasto';
+        const targetType = 'gasto';
+        const targetAmount = isAbono ? -Math.abs(Number(p.amount)) : Math.abs(Number(p.amount));
         const targetNote = isAbono
           ? `ECI Abono: ${p.desc} (devolución ${fmtDate(p.date)})`
           : `ECI: ${p.desc} (compra ${fmtDate(p.date)})`;
-        if (tx.date !== targetDate || tx.note !== targetNote || tx.type !== targetType) {
+        if (tx.date !== targetDate || tx.note !== targetNote || tx.type !== targetType || Number(tx.amount) !== targetAmount) {
           tx.date = targetDate;
           tx.note = targetNote;
           tx.type = targetType;
+          tx.amount = targetAmount;
           touchItem(tx);
           changed = true;
         }
@@ -6000,7 +6152,7 @@
       // Preview URL Atajo iPhone
       const base = window.location.href.split('?')[0].split('#')[0];
       const previewEl = document.getElementById('eci-shortcut-url-preview');
-      if (previewEl) previewEl.textContent = `${base}?eci_amount=[Importe]&eci_desc=[Comercio]`;
+      if (previewEl) previewEl.textContent = `${base}?origen=applepay&importe=[Importe]&concepto=[Comercio]&tarjeta=[Tarjeta]`;
     }
 
     function renderEciPurchaseCatGrid() {
@@ -6274,14 +6426,15 @@
       if (linkChecked) {
         const chargeDate = getEciChargeDate(date);
         const isAbono = kind === 'abono';
-        const txType = isAbono ? 'ingreso' : 'gasto';
+        const txType = 'gasto';
+        const txAmount = isAbono ? -Math.abs(amount) : Math.abs(amount);
         const txNote = isAbono
           ? `ECI Abono: ${desc} (devolución ${fmtDate(date)})`
           : `ECI: ${desc} (compra ${fmtDate(date)})`;
         const existingTx = obj.linkedTxId ? state.transactions.find(t => t.id === obj.linkedTxId) : null;
         if (existingTx) {
           existingTx.type = txType;
-          existingTx.amount = amount;
+          existingTx.amount = txAmount;
           existingTx.date = chargeDate;
           existingTx.categoryId = eciSelectedCat;
           existingTx.note = txNote;
@@ -6290,7 +6443,7 @@
           const ptx = touchItem({
             id: uid('tx'),
             type: txType,
-            amount,
+            amount: txAmount,
             categoryId: eciSelectedCat,
             date: chargeDate,
             note: txNote,
@@ -6450,6 +6603,7 @@
       let changed = false;
       const curYM = monthKey();
       const validIds = new Set();
+      const txById = new Map((state.transactions || []).map(t => [t.id, t]));
 
       // 1. Gastos bancarios recurrentes
       (state.bankFixed || []).forEach(fix => {
@@ -6469,7 +6623,7 @@
             const txCat = fix.categoryId || 'cat-casa';
             const amt = round2(fix.amount);
             const txUpdatedAt = baseTs + idx + 1;
-            const existing = state.transactions.find(t => t.id === txId);
+            const existing = txById.get(txId);
             if (existing) {
               if (Number(existing.amount) !== amt || existing.date !== txDate || existing.note !== txNote || existing.categoryId !== txCat) {
                 existing.amount = amt;
@@ -6519,7 +6673,7 @@
             const txCat = loan.categoryId || 'cat-casa';
             const amt = round2(loan.monthlyAmount);
             const txUpdatedAt = baseTs + idx + 1;
-            const existing = state.transactions.find(t => t.id === txId);
+            const existing = txById.get(txId);
             if (existing) {
               if (Number(existing.amount) !== amt || existing.date !== txDate || existing.note !== txNote || existing.categoryId !== txCat) {
                 existing.amount = amt;
@@ -6800,7 +6954,6 @@
     });
 
     // --- Arranque ---
-    if (localStorage.getItem(THEME_KEY) === 'dark') document.documentElement.classList.add('dark');
     applyPrivacyBlur(localStorage.getItem(PRIVACY_KEY) === '1');
     const urlGrupoParam = new URLSearchParams(window.location.search).get('grupo');
     if (urlGrupoParam && urlGrupoParam.trim()) {
