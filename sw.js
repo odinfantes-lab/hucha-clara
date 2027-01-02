@@ -1,11 +1,11 @@
-const CACHE_NAME = 'huchaclara-shell-v41';
+const CACHE_NAME = 'huchaclara-shell-v42';
 const LOCAL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './logo-casahorro.png',
-  './icon-192.png',
-  './icon-512.png',
+  './logo-casahorro.png?v=42',
+  './icon-192.png?v=42',
+  './icon-512.png?v=42',
   './icon.svg'
 ];
 

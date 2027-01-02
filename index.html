@@ -7,9 +7,9 @@
   <title>Casahorro — Ahorro doméstico y control de gastos</title>
   <meta name="theme-color" content="#F5F7FA" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=42" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=42" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Casahorro" />
@@ -242,7 +242,7 @@
     <!-- Logo -->
     <div class="px-5 pt-5 pb-4 flex flex-col items-center gap-1.5">
       <div class="w-32 h-28 rounded-2xl bg-white/95 p-1.5 flex items-center justify-center shadow-sm">
-        <img src="./logo-casahorro.png" alt="Casahorro, ahorro doméstico" class="w-full h-full object-contain" />
+        <img src="./logo-casahorro.png?v=42" alt="Casahorro, ahorro doméstico" class="w-full h-full object-contain" />
       </div>
       <p class="text-[11px] font-semibold tracking-wide text-slate-400">Casahorro · Ahorro doméstico</p>
     </div>
@@ -310,7 +310,7 @@
       class="sticky top-0 z-30 lg:hidden safe-top border-b">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./icon-192.png" alt="" class="w-8 h-8 rounded-lg object-contain bg-white shrink-0" />
+          <img src="./icon-192.png?v=42" alt="" class="w-8 h-8 rounded-lg object-contain bg-white shrink-0" />
           <span id="mobile-header-title" class="text-base font-extrabold tracking-tight truncate">Casahorro</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -5653,8 +5653,9 @@
         markDeleted(exp.linkedPersonalTxId);
         state.transactions = state.transactions.filter(t => t.id !== exp.linkedPersonalTxId);
       }
-      lastDeletedGtx = { groupId: g.id, exp, linkedTx };
+      lastDeletedGtx = { groupId: g.id, exp: { ...exp }, linkedTx: linkedTx ? { ...linkedTx } : null };
       markDeleted(id);
+      g.deleted = { ...(g.deleted || {}), [id]: Date.now() };
       g.expenses = g.expenses.filter(x => x.id !== id);
       touchItem(g);
       closeModal('modal-grp-tx');
@@ -5662,6 +5663,11 @@
       showToast('Gasto eliminado', 'ok', () => {
         const grp = state.groups.find(x => x.id === lastDeletedGtx?.groupId);
         if (grp && lastDeletedGtx?.exp) {
+          if (grp.deleted) delete grp.deleted[lastDeletedGtx.exp.id];
+          if (state.deleted) {
+            delete state.deleted[lastDeletedGtx.exp.id];
+            if (lastDeletedGtx.linkedTx) delete state.deleted[lastDeletedGtx.linkedTx.id];
+          }
           grp.expenses.unshift(touchItem(lastDeletedGtx.exp));
           touchItem(grp);
           if (lastDeletedGtx.linkedTx) state.transactions.unshift(touchItem(lastDeletedGtx.linkedTx));
