@@ -1,4 +1,4 @@
-const CACHE_NAME = 'huchaclara-shell-v39';
+const CACHE_NAME = 'huchaclara-shell-v40';
 const LOCAL_ASSETS = [
   './',
   './index.html',
