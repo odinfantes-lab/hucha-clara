@@ -1029,8 +1029,12 @@
                     class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
                     Viaje de ejemplo
                   </button>
+                  <button type="button" id="btn-join-group"
+                    class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-bold transition">
+                    Unirse a grupo
+                  </button>
                   <button type="button" id="btn-new-group"
-                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                    class="cas-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold transition">
                     + Nuevo grupo
                   </button>
                 </div>
@@ -1077,9 +1081,10 @@
           <!-- Subvista detalle de grupo -->
           <div id="grupos-detail-wrap" class="hidden">
             <div class="space-y-4">
-              <div id="guest-group-banner" class="hidden rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-4 py-2.5 text-xs font-semibold text-indigo-800 dark:text-indigo-200 flex items-center justify-between gap-2">
-                <span>👥 Grupo compartido · Solo tienes acceso a este grupo</span>
-                <span id="guest-sync-status" class="text-[11px] opacity-80">Conectando…</span>
+              <div id="guest-group-banner" class="hidden rounded-2xl bg-indigo-50 dark:bg-white/5 border border-indigo-200 dark:border-white/10 px-4 py-2.5 text-xs font-semibold text-indigo-800 dark:text-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <span>👥 Grupo compartido · <span id="guest-sync-status" class="opacity-80">Conectando…</span></span>
+                <button type="button" id="btn-save-guest-to-app"
+                  class="px-3 py-1.5 rounded-xl cas-btn-primary text-[11px] font-bold">Guardar en mi Casahorro</button>
               </div>
               <!-- Cabecera detalle -->
               <div
@@ -1874,6 +1879,28 @@
           <button type="submit"
             class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Guardar
             hucha</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Unirse a grupo compartido -->
+  <div id="modal-join-group" role="dialog" aria-modal="true" class="app-modal hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full h-full flex items-end sm:items-center justify-center p-0 sm:p-4" data-backdrop="modal-join-group">
+      <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="text-base font-extrabold">Unirse a grupo compartido</h3>
+          <button type="button" data-close="modal-join-group" aria-label="Cerrar"
+            class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/10 flex items-center justify-center">✕</button>
+        </div>
+        <form id="form-join-group" class="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pega el enlace de invitación o el código (<code>shr_...</code>) que te hayan enviado para añadir ese grupo a tu aplicación.</p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Enlace o código del grupo</label>
+            <input id="join-group-input" type="text" required placeholder="https://...?grupo=shr_..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+          </div>
+          <button type="submit" class="cas-btn-primary w-full py-3 rounded-xl text-sm font-bold">Añadir grupo a mi app</button>
         </form>
       </div>
     </div>
@@ -3473,6 +3500,11 @@
           if (fbUser) {
             await syncCloud(false);
             await subscribeCloud();
+            const pendJoin = localStorage.getItem('casahorro_pending_join');
+            if (pendJoin) {
+              localStorage.removeItem('casahorro_pending_join');
+              await joinSharedGroupById(pendJoin);
+            }
           } else {
             if (unsubSnapshot) { try { unsubSnapshot(); } catch (_) { } unsubSnapshot = null; }
             syncStatus = navigator.onLine ? 'local' : 'offline';
@@ -5202,6 +5234,66 @@
     });
 
     // Grupos events
+    async function joinSharedGroupById(rawInput) {
+      let shareId = String(rawInput || '').trim();
+      try {
+        if (shareId.includes('grupo=')) {
+          const u = new URL(shareId, window.location.origin);
+          shareId = u.searchParams.get('grupo') || shareId;
+        }
+      } catch (_) { }
+      if (!/^shr_[a-z0-9]+$/i.test(shareId)) {
+        return showToast('Enlace o código de grupo no válido', 'warn');
+      }
+      const existing = state.groups.find(g => g.shareId === shareId);
+      if (existing) {
+        activeGroupId = existing.id;
+        switchView('grupos');
+        return showToast('Ya tienes este grupo en tu aplicación');
+      }
+      if (!fbDb || !navigator.onLine) {
+        return showToast('Necesitas conexión a internet para unirte al grupo', 'warn');
+      }
+      try {
+        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const snap = await getDoc(doc(fbDb, 'shared_groups', shareId));
+        if (!snap.exists()) return showToast('Grupo compartido no encontrado o desactivado', 'warn');
+        const remote = sanitizeSharedGroup(snap.data());
+        const localGroup = touchItem({
+          ...remote,
+          id: uid('grp'),
+          shareId,
+          meMember: '',
+          archived: false
+        });
+        state.groups.unshift(localGroup);
+        activeGroupId = localGroup.id;
+        activeGroupTab = 'gastos';
+        saveState('Grupo compartido añadido a tu app');
+        switchView('grupos');
+        subscribeSharedGroup(shareId);
+      } catch (e) {
+        console.warn('Error unirse a grupo:', e);
+        showToast('No se pudo cargar el grupo compartido', 'warn');
+      }
+    }
+
+    document.getElementById('btn-join-group').addEventListener('click', () => {
+      document.getElementById('join-group-input').value = '';
+      openModal('modal-join-group');
+    });
+    document.getElementById('form-join-group').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = document.getElementById('join-group-input').value;
+      closeModal('modal-join-group');
+      await joinSharedGroupById(val);
+    });
+    document.getElementById('btn-save-guest-to-app').addEventListener('click', () => {
+      if (!guestShareId) return;
+      localStorage.setItem('casahorro_pending_join', guestShareId);
+      window.location.href = window.location.pathname;
+    });
+
     document.getElementById('btn-new-group').addEventListener('click', () => openModal('modal-group'));
     document.getElementById('btn-demo-group').addEventListener('click', () => loadDemoGroup(false));
     document.querySelectorAll('.grp-filter-chip').forEach(b => b.addEventListener('click', () => { activeGroupFilter = b.dataset.grpFilter; renderGrupos(); }));
@@ -6153,13 +6245,13 @@
       document.getElementById('eci-month-label').textContent = `Plazo actual · ${curRangeText}`;
       const availEl = document.getElementById('eci-hero-available');
       availEl.textContent = fmtMoney(available);
-      availEl.className = `text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5 ${available < 0 ? 'text-rose-200' : 'text-white'}`;
+      availEl.className = `privacy-sensitive text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5 ${available < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`;
       document.getElementById('eci-hero-sub').textContent = `Límite rotativo: ${fmtMoney(limit)}`;
       document.getElementById('eci-prog-label').textContent = `Consumido en el plazo: ${fmtMoney(curTotal)}`;
       document.getElementById('eci-prog-pct').textContent = `${pct}%`;
       const bar = document.getElementById('eci-prog-bar');
       bar.style.width = `${pct}%`;
-      bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-400' : pct >= 80 ? 'bg-amber-300' : 'bg-white'}`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
       document.getElementById('eci-kpi-daily').textContent = fmtMoney(curDaily);
       document.getElementById('eci-kpi-installments').textContent = fmtMoney(curInst);
       document.getElementById('eci-kpi-future').textContent = fmtMoney(futureDebt);
