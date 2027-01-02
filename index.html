@@ -17,7 +17,8 @@
   <!-- Tipografía Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Tailwind CSS con darkMode por clase (config debe ir DESPUÉS del script CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -306,7 +307,7 @@
 
     <!-- Cabecera superior compacta (Móvil y Tablet) -->
     <header style="background-color: var(--bg-card); border-color: var(--border-subtle)"
-      class="sticky top-0 z-30 lg:hidden safe-top backdrop-blur border-b">
+      class="sticky top-0 z-30 lg:hidden safe-top border-b">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="./icon-192.png" alt="" class="w-8 h-8 rounded-lg object-contain bg-white shrink-0" />
@@ -1661,7 +1662,7 @@
 
   <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL (DOCK FLOTANTE 5 ICONOS) ==================== -->
   <nav style="background-color: var(--bg-card); border-color: var(--border-subtle)"
-    class="lg:hidden fixed bottom-0 inset-x-0 z-40 mx-3 mb-[calc(0.55rem+env(safe-area-inset-bottom))] rounded-2xl min-h-[62px] py-1.5 px-1 backdrop-blur-xl border shadow-lg grid grid-cols-5">
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 mx-3 mb-[calc(0.55rem+env(safe-area-inset-bottom))] rounded-2xl min-h-[62px] py-1.5 px-1 border shadow-lg grid grid-cols-5">
     <button type="button" data-nav="resumen"
       class="nav-mobile-btn flex flex-col items-center justify-center gap-1 min-w-0 min-h-[44px] transition"></button>
     <button type="button" data-nav="movimientos"
@@ -3547,9 +3548,13 @@
       return state.vehicleReminders.filter(r => ['overdue', 'soon'].includes(getRemStatus(r).tag)).length;
     }
 
+    let lastNavSig = '';
     function updateNavUI() {
       const alerts = getVehicleAlertCount();
       const eciPendingCount = (state.eciPending || []).length;
+      const navSig = `${currentView}|${alerts}|${eciPendingCount}|${!!guestShareId}`;
+      if (navSig === lastNavSig) return;
+      lastNavSig = navSig;
       document.querySelectorAll('.nav-desktop-btn').forEach(btn => {
         const id = btn.dataset.nav;
         const item = NAV_ITEMS.find(n => n.id === id);
@@ -3598,10 +3603,15 @@
     }
 
     // --- Chart helper seguro ---
+    let chartDefaultsConfigured = false;
     function makeChart(key, canvasId, config) {
       if (charts[key]) { try { charts[key].destroy(); } catch (e) { } delete charts[key]; }
       const canvas = document.getElementById(canvasId);
       if (!canvas || typeof Chart === 'undefined') return;
+      if (!chartDefaultsConfigured) {
+        Chart.defaults.animation = { duration: 180 };
+        chartDefaultsConfigured = true;
+      }
       charts[key] = new Chart(canvas.getContext('2d'), config);
     }
 
@@ -3656,16 +3666,32 @@
       });
       document.getElementById('res-panel-rapida').classList.toggle('hidden', activeResTab !== 'rapida');
       document.getElementById('res-panel-graficos').classList.toggle('hidden', activeResTab !== 'graficos');
-      const monthTx = state.transactions.filter(t => (t.date || '').startsWith(mk));
-      const inc = round2(monthTx.filter(t => t.type === 'ingreso').reduce((s, t) => s + Number(t.amount), 0));
-      const exp = round2(monthTx.filter(t => t.type === 'gasto').reduce((s, t) => s + Number(t.amount), 0));
-      const savMonth = round2(monthTx.filter(t => t.type === 'ahorro' && !isInitialSavingTx(t)).reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
-      const totalSaved = round2(state.goals.reduce((s, g) => s + Math.max(0, getGoalSaved(g.id)), 0));
-      const histNet = round2(state.transactions.reduce((s, t) => {
-        if (t.type === 'ingreso') return s + Number(t.amount);
-        if (t.type === 'gasto') return s - Number(t.amount);
-        return s;
-      }, 0));
+      const monthTx = [];
+      const goalSavedMap = new Map();
+      let inc = 0, exp = 0, savMonth = 0, histNet = 0;
+      for (let i = 0; i < state.transactions.length; i++) {
+        const t = state.transactions[i];
+        const amt = Number(t.amount) || 0;
+        const tDate = t.date || '';
+        const inMonth = tDate.startsWith(mk);
+        if (inMonth) monthTx.push(t);
+        if (t.type === 'ingreso') {
+          histNet += amt;
+          if (inMonth) inc += amt;
+        } else if (t.type === 'gasto') {
+          histNet -= amt;
+          if (inMonth) exp += amt;
+        } else if (t.type === 'ahorro') {
+          const signed = t.saveDir === 'retiro' ? -amt : amt;
+          if (t.goalId) goalSavedMap.set(t.goalId, (goalSavedMap.get(t.goalId) || 0) + signed);
+          if (inMonth && !isInitialSavingTx(t)) savMonth += signed;
+        }
+      }
+      inc = round2(inc);
+      exp = round2(exp);
+      savMonth = round2(savMonth);
+      histNet = round2(histNet);
+      const totalSaved = round2(state.goals.reduce((s, g) => s + Math.max(0, round2(goalSavedMap.get(g.id) || 0)), 0));
 
       document.getElementById('res-hero-savings').textContent = fmtMoney(totalSaved);
       document.getElementById('res-hero-net').textContent = `Balance neto histórico: ${fmtMoney(histNet)}`;
@@ -3790,9 +3816,45 @@
       const [ry, rm] = String(mk || monthKey()).split('-').map(Number);
       const months = [];
       for (let i = 5; i >= 0; i--) months.push(monthKey(new Date(ry, (rm || 1) - 1 - i, 1)));
-      const incs = months.map(m => round2(state.transactions.filter(t => t.type === 'ingreso' && (t.date || '').startsWith(m)).reduce((s, t) => s + Number(t.amount), 0)));
-      const exps = months.map(m => round2(state.transactions.filter(t => t.type === 'gasto' && (t.date || '').startsWith(m)).reduce((s, t) => s + Number(t.amount), 0)));
-      const savs = months.map(m => round2(state.transactions.filter(t => t.type === 'ahorro' && !isInitialSavingTx(t) && (t.date || '').startsWith(m)).reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0)));
+      const monthIdxMap = new Map(months.map((m, idx) => [m, idx]));
+      const incs = new Array(6).fill(0);
+      const exps = new Array(6).fill(0);
+      const savs = new Array(6).fill(0);
+      const goalMonthlyByIdx = state.goals.map(() => new Array(6).fill(0));
+      const goalIndexMap = new Map(state.goals.map((g, idx) => [g.id, idx]));
+      const firstMonth = months[0];
+      const lastMonth = months[5];
+      let initialBase = 0;
+
+      for (let i = 0; i < state.transactions.length; i++) {
+        const t = state.transactions[i];
+        const amt = Number(t.amount) || 0;
+        const ym = (t.date || '').slice(0, 7);
+        const mIdx = monthIdxMap.get(ym);
+        if (t.type === 'ingreso') {
+          if (mIdx !== undefined) incs[mIdx] += amt;
+        } else if (t.type === 'gasto') {
+          if (mIdx !== undefined) exps[mIdx] += amt;
+        } else if (t.type === 'ahorro') {
+          const signed = t.saveDir === 'retiro' ? -amt : amt;
+          if (isInitialSavingTx(t)) {
+            initialBase += signed;
+          } else {
+            if (mIdx !== undefined) savs[mIdx] += signed;
+            const gIdx = goalIndexMap.get(t.goalId);
+            if (gIdx !== undefined && ym && ym <= lastMonth) {
+              const startFill = ym < firstMonth ? 0 : (mIdx !== undefined ? mIdx : 0);
+              for (let k = startFill; k < 6; k++) goalMonthlyByIdx[gIdx][k] += signed;
+            }
+          }
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        incs[i] = round2(incs[i]);
+        exps[i] = round2(exps[i]);
+        savs[i] = round2(savs[i]);
+      }
+      initialBase = round2(initialBase);
       makeChart('resHist', 'chart-res-history', {
         type: 'bar',
         data: {
@@ -3861,21 +3923,13 @@
         }
       });
 
-      const initialBase = round2(state.transactions
-        .filter(t => isInitialSavingTx(t))
-        .reduce((s, t) => s + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0));
       const savNoteEl = document.getElementById('res-savings-note');
       if (savNoteEl) {
         savNoteEl.textContent = initialBase > 0
           ? `Base previa: ${fmtMoney(initialBase)} (no imputada a un mes concreto)`
           : '';
       }
-      const monthlySavingsOnly = months.map(month => round2(state.goals.reduce((total, goal) => {
-        const saved = state.transactions
-          .filter(t => t.type === 'ahorro' && !isInitialSavingTx(t) && t.goalId === goal.id && (t.date || '').slice(0, 7) <= month)
-          .reduce((sum, t) => sum + (t.saveDir === 'retiro' ? -Number(t.amount) : Number(t.amount)), 0);
-        return total + Math.max(0, saved);
-      }, 0)));
+      const monthlySavingsOnly = months.map((_, mIdx) => round2(goalMonthlyByIdx.reduce((tot, arr) => tot + Math.max(0, arr[mIdx]), 0)));
       const savingsDatasets = [{
         label: initialBase > 0 ? 'Ahorro generado (sin ahorro previo)' : 'Ahorro acumulado',
         data: monthlySavingsOnly,
