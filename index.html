@@ -241,8 +241,8 @@
     class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-30 text-slate-100 border-r border-white/10">
     <!-- Logo -->
     <div class="px-5 pt-5 pb-4 flex flex-col items-center gap-1.5">
-      <div class="w-32 h-28 rounded-2xl bg-white/95 p-1.5 flex items-center justify-center shadow-sm">
-        <img src="./logo-casahorro.png?v=42" alt="Casahorro, ahorro doméstico" class="w-full h-full object-contain" />
+      <div class="w-28 h-28 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-sm">
+        <img src="./logo-casahorro.png?v=42" alt="Casahorro" class="w-full h-full object-cover scale-[1.18]" />
       </div>
       <p class="text-[11px] font-semibold tracking-wide text-slate-400">Casahorro · Ahorro doméstico</p>
     </div>
@@ -310,7 +310,9 @@
       class="sticky top-0 z-30 lg:hidden safe-top border-b">
       <div class="px-4 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./icon-192.png?v=42" alt="" class="w-8 h-8 rounded-lg object-contain bg-white shrink-0" />
+          <div class="w-9 h-9 rounded-xl bg-white overflow-hidden flex items-center justify-center shrink-0">
+            <img src="./icon-192.png?v=42" alt="" class="w-full h-full object-cover scale-[1.18]" />
+          </div>
           <span id="mobile-header-title" class="text-base font-extrabold tracking-tight truncate">Casahorro</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
