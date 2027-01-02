@@ -457,6 +457,7 @@
               <p id="kpi-budget-left"
                 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums mt-1 truncate">
                 0,00 €</p>
+              <p id="kpi-real-free" class="privacy-sensitive text-[11px] text-slate-400 truncate mt-0.5">Disponible real: 0,00 €</p>
             </div>
           </div>
 
@@ -1607,10 +1608,29 @@
             <div id="settings-cats-list" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
+          <!-- Reglas automáticas de categoría -->
+          <div
+            class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-bold">Reglas automáticas de categoría</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Si un pago de Apple Pay o Tarjeta ECI contiene estas palabras, se asignará la categoría automáticamente.</p>
+            </div>
+            <form id="form-add-rule" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="rule-keyword" type="text" required placeholder="Ej. mercadona, lidl"
+                class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <select id="rule-cat"
+                class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold"></select>
+              <button type="submit"
+                class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Añadir regla</button>
+            </form>
+            <div id="settings-rules-list" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
           <!-- Datos y copias -->
           <div
             class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
             <h3 class="text-sm font-bold">Datos y copias de seguridad</h3>
+            <p id="settings-backup-notice" class="text-xs text-slate-500 dark:text-slate-400"></p>
             <div class="flex flex-wrap gap-2">
               <button type="button" data-action="load-demo"
                 class="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Cargar
@@ -2178,6 +2198,11 @@
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
             </div>
           </div>
+          <div id="vlog-warranty-wrap" class="hidden">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fin de garantía del servicio / pieza (opcional)</label>
+            <input id="vlog-warranty" type="date"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+          </div>
 
           <label
             class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
@@ -2416,6 +2441,11 @@
             </div>
             <select id="eci-pl-cat"
               class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Fin de garantía (opcional)</label>
+            <input id="eci-pl-warranty" type="date"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
           </div>
           <label
             class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer">
@@ -3644,6 +3674,31 @@
       bLeftEl.textContent = fmtMoney(budgetLeft);
       bLeftEl.className = `text-xl sm:text-2xl font-extrabold tabular-nums mt-1 truncate ${budgetLeft < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`;
 
+      // Disponible real hasta fin de mes (descontando gastos fijos/préstamos pendientes de cobrar este mes)
+      const todayDay = Number(todayISO().slice(8, 10)) || 1;
+      let pendingFixedMonth = 0;
+      (state.bankFixed || []).forEach(f => {
+        if (!f || f.active === false || (f.startMonth || mk) > mk) return;
+        const txId = `tx_bfix_${f.id}_${mk}`;
+        if (!monthTx.some(t => t.id === txId) && (Number(f.chargeDay) || 1) > todayDay) {
+          pendingFixedMonth += Number(f.amount || 0);
+        }
+      });
+      let pendingLoansMonth = 0;
+      (state.bankLoans || []).forEach(l => {
+        if (!l || getLoanMetrics(l, mk).status !== 'activo') return;
+        const txId = `tx_bloan_${l.id}_${mk}`;
+        if (!monthTx.some(t => t.id === txId) && (Number(l.chargeDay) || 1) > todayDay) {
+          pendingLoansMonth += Number(l.monthlyAmount || 0);
+        }
+      });
+      const realFree = round2(inc - exp - pendingFixedMonth - pendingLoansMonth);
+      const realFreeEl = document.getElementById('kpi-real-free');
+      if (realFreeEl) {
+        realFreeEl.textContent = `Disponible real: ${fmtMoney(realFree)}`;
+        realFreeEl.className = `privacy-sensitive text-[11px] truncate mt-0.5 ${realFree < 0 ? 'text-rose-500 dark:text-rose-400 font-bold' : 'text-slate-400'}`;
+      }
+
       // Barras
       const bPct = budget > 0 ? Math.min(100, Math.round((exp / budget) * 100)) : 0;
       document.getElementById('prog-budget-text').textContent = `${fmtMoney(exp)} / ${fmtMoney(budget)}`;
@@ -4359,6 +4414,7 @@
                       <p class="text-sm font-bold truncate">${esc(l.kind === 'repostaje' ? `Repostaje${l.place ? ` · ${l.place}` : ''}` : (l.category || l.kind))}</p>
                       <p class="text-[11px] text-slate-500 truncate">${fmtDate(l.date)}${l.odometer ? ` · ${Number(l.odometer).toLocaleString('es-ES')} km` : ''}${l.kind === 'repostaje' ? ` · ${l.liters} ${unit}` : ''}</p>
                       ${e.cons != null ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 tabular-nums">${e.cons.toFixed(1).replace('.', ',')} ${unit}/100 km</span>` : ''}
+                      ${l.warrantyUntil ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${l.warrantyUntil >= todayISO() ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">🛡️ Garantía hasta ${fmtDate(l.warrantyUntil)}</span>` : ''}
                     </div>
                   </div>
                   <span class="text-sm font-extrabold tabular-nums shrink-0 ${l.kind === 'ingreso' ? 'text-emerald-600' : 'text-rose-500'}">${l.kind === 'ingreso' ? '+' : '−'}${fmtMoney(l.amount)}</span>
@@ -4541,11 +4597,27 @@
         const v = state.vehicles.find(x => x.id === r.vehicleId);
         const badge = st.tag === 'overdue' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300' : st.tag === 'soon' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300';
         const lbl = st.tag === 'overdue' ? 'Vencido' : st.tag === 'soon' ? 'Próximo' : 'Al día';
+        let progHtml = '';
+        if (r.dueKm && r.everyKm > 0 && v) {
+          const startKm = Number(r.dueKm) - Number(r.everyKm);
+          const doneKm = Math.max(0, Number(v.odometer || 0) - startKm);
+          const pct = Math.min(100, Math.max(0, Math.round((doneKm / Number(r.everyKm)) * 100)));
+          const barCol = pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
+          progHtml = `<div class="mt-2 space-y-1"><div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full ${barCol}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-400 tabular-nums">${doneKm.toLocaleString('es-ES')} / ${Number(r.everyKm).toLocaleString('es-ES')} km (${pct}%)</p></div>`;
+        } else if (r.dueDate && r.everyMonths > 0) {
+          const totalDays = Math.max(1, Number(r.everyMonths) * 30);
+          const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+          const daysLeft = Math.round((new Date(r.dueDate + 'T00:00:00') - today0) / 86400000);
+          const pct = Math.min(100, Math.max(0, Math.round(((totalDays - daysLeft) / totalDays) * 100)));
+          const barCol = pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
+          progHtml = `<div class="mt-2 space-y-1"><div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full ${barCol}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-400 tabular-nums">${pct}% del período transcurrido</p></div>`;
+        }
         return `
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badge}">${lbl}</span><span class="text-sm font-bold">${esc(r.title)}</span></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2"><span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${badge}">${lbl}</span><span class="text-sm font-bold">${esc(r.title)}</span></div>
               <p class="text-[11px] text-slate-500 mt-0.5">${esc(v?.name || 'Vehículo')} · ${esc(st.text)}</p>
+              ${progHtml}
             </div>
             <div class="flex gap-2 shrink-0">
               <button type="button" data-renew-rem="${r.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Completar y renovar</button>
@@ -4647,6 +4719,47 @@
         state.categories = state.categories.filter(x => x.id !== cid);
         saveState('Categoría eliminada');
       });
+
+      // Reglas automáticas de categoría
+      const ruleCatSel = document.getElementById('rule-cat');
+      if (ruleCatSel) {
+        ruleCatSel.innerHTML = state.categories.filter(c => c.type === 'gasto').map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
+      }
+      const rulesBox = document.getElementById('settings-rules-list');
+      if (rulesBox) {
+        const rules = state.settings.categoryRules || [];
+        rulesBox.innerHTML = rules.length ? rules.map(r => {
+          const cat = getCat(r.categoryId);
+          return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+            <span>"${esc(r.keyword)}" → ${esc(cat.emoji)} ${esc(cat.name)}</span>
+            <button type="button" data-del-rule="${r.id}" class="text-slate-400 hover:text-rose-500">×</button>
+          </span>`;
+        }).join('') : '<p class="text-xs text-slate-400">Sin reglas personalizadas todavía.</p>';
+        rulesBox.querySelectorAll('[data-del-rule]').forEach(b => b.onclick = () => {
+          state.settings.categoryRules = (state.settings.categoryRules || []).filter(x => x.id !== b.dataset.delRule);
+          state.settingsUpdatedAt = Date.now();
+          saveState('Regla eliminada');
+        });
+      }
+
+      // Aviso de copia de seguridad cada 30 días
+      const backupEl = document.getElementById('settings-backup-notice');
+      if (backupEl) {
+        const lastBk = Number(state.settings.lastBackupAt || 0);
+        if (!lastBk) {
+          backupEl.textContent = 'Aún no has descargado ninguna copia JSON de respaldo en este equipo.';
+          backupEl.className = 'text-xs text-amber-600 dark:text-amber-400 font-semibold';
+        } else {
+          const days = Math.floor((Date.now() - lastBk) / 86400000);
+          if (days >= 30) {
+            backupEl.textContent = `⚠️ Han pasado ${days} días desde tu última copia JSON. Te recomendamos descargar una.`;
+            backupEl.className = 'text-xs text-amber-600 dark:text-amber-400 font-semibold';
+          } else {
+            backupEl.textContent = `Última copia JSON: hace ${days === 0 ? 'menos de 1 día' : `${days} día${days === 1 ? '' : 's'}`} ✓`;
+            backupEl.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold';
+          }
+        }
+      }
       updateSyncUI();
     }
 
@@ -4978,6 +5091,8 @@
       document.getElementById('vlog-amount').value = l && l.kind !== 'repostaje' ? (l.amount ?? '') : '';
       document.getElementById('vlog-place').value = l?.place || '';
       document.getElementById('vlog-notes').value = l?.notes || '';
+      const warEl = document.getElementById('vlog-warranty');
+      if (warEl) warEl.value = l?.warrantyUntil || '';
       vlogKind = l ? l.kind : defKind;
       document.getElementById('vlog-link-personal').checked = l ? !!l.linkedPersonalTxId : (vlogKind === 'repostaje');
       document.getElementById('btn-vlog-del').classList.toggle('hidden', !l);
@@ -4996,6 +5111,8 @@
       });
       document.getElementById('vlog-fuel-wrap').classList.toggle('hidden', vlogKind !== 'repostaje');
       document.getElementById('vlog-other-wrap').classList.toggle('hidden', vlogKind === 'repostaje');
+      const warWrap = document.getElementById('vlog-warranty-wrap');
+      if (warWrap) warWrap.classList.toggle('hidden', vlogKind !== 'servicio');
       const cats = vlogKind === 'servicio' ? ['Revisión', 'Aceite', 'Frenos', 'Neumáticos', 'ITV', 'Reparación'] : vlogKind === 'ingreso' ? ['Viaje compartido', 'Reembolso km', 'Otro'] : ['Seguro', 'ITV', 'Peaje', 'Parking', 'Lavado', 'Impuesto', 'Multa', 'Otro'];
       const cSel = document.getElementById('vlog-cat');
       cSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -5714,6 +5831,7 @@
       } else {
         obj.amount = round2(parseDec(document.getElementById('vlog-amount').value));
         obj.category = document.getElementById('vlog-cat').value;
+        obj.warrantyUntil = vlogKind === 'servicio' ? (document.getElementById('vlog-warranty')?.value || '') : '';
       }
       if (obj.amount <= 0) return showToast('Introduce un importe válido', 'warn');
       if (odo != null && odo > Number(veh.odometer || 0)) { veh.odometer = odo; touchItem(veh); }
@@ -5827,8 +5945,23 @@
       document.getElementById('new-cat-name').value = '';
       saveState('Categoría añadida');
     });
+    document.getElementById('form-add-rule').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const kw = document.getElementById('rule-keyword').value.trim();
+      const cid = document.getElementById('rule-cat').value;
+      if (!kw || !cid) return;
+      if (!Array.isArray(state.settings.categoryRules)) state.settings.categoryRules = [];
+      state.settings.categoryRules.push({ id: uid('rule'), keyword: kw, categoryId: cid });
+      state.settingsUpdatedAt = Date.now();
+      document.getElementById('rule-keyword').value = '';
+      saveState('Regla automática añadida');
+    });
     document.getElementById('btn-export-json').addEventListener('click', () => {
+      state.settings.lastBackupAt = Date.now();
+      state.settingsUpdatedAt = Date.now();
+      persistLocal();
       downloadBlob(JSON.stringify(state, null, 2), `control-de-gastos-copia-${todayISO()}.json`, 'application/json');
+      renderAjustes();
       showToast('Copia JSON descargada');
     });
     document.getElementById('input-import-json').addEventListener('change', (e) => {
@@ -6194,7 +6327,14 @@
     }
 
     function guessEciCategory(desc) {
-      const txt = String(desc || '').toLowerCase();
+      const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const txt = norm(desc);
+      for (const r of (state.settings?.categoryRules || [])) {
+        const parts = String(r.keyword || '').split(',').map(x => norm(x).trim()).filter(Boolean);
+        if (parts.some(p => txt.includes(p)) && state.categories.some(c => c.id === r.categoryId)) {
+          return r.categoryId;
+        }
+      }
       if (/super|hipercor|aliment|fruta|pan|mercad/.test(txt)) return 'cat-comida';
       if (/hogar|deco|mueble|bricor|electro|cocina/.test(txt)) return 'cat-casa';
       if (/farmacia|salud|optica|para/.test(txt)) return 'cat-salud';
@@ -6418,6 +6558,7 @@
                 <div class="h-full rounded-full bg-indigo-600 transition-all" style="width:${pctPl}%"></div>
               </div>
               <p class="text-[11px] text-slate-500 mt-1.5">${startYM} → ${endYM} · Quedan ${fmtMoney(remainingAmt)}</p>
+              ${plan.warrantyUntil ? `<p class="text-[11px] font-semibold mt-1 ${plan.warrantyUntil >= todayISO() ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">🛡️ Garantía hasta ${fmtDate(plan.warrantyUntil)}</p>` : ''}
             </div>
           </button>`;
       }).join('') : `<div class="col-span-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">No tienes ventas a plazos registradas.</div>`;
@@ -6498,6 +6639,8 @@
       document.getElementById('eci-pl-start').value = plan ? (plan.startMonth || monthKey()) : monthKey();
       document.getElementById('eci-pl-day').value = plan ? (plan.chargeDay || 1) : Math.min(28, new Date().getDate());
       document.getElementById('eci-pl-autocharge').checked = plan ? plan.autoCharge !== false : true;
+      const plWarEl = document.getElementById('eci-pl-warranty');
+      if (plWarEl) plWarEl.value = plan?.warrantyUntil || '';
       document.getElementById('eci-pl-newcat-wrap').classList.add('hidden');
       document.getElementById('btn-eci-pl-del').classList.toggle('hidden', !plan);
       pendingPlanFromCaptureId = prefill?.pendingId || '';
@@ -6806,6 +6949,7 @@
         startMonth: document.getElementById('eci-pl-start').value || monthKey(),
         chargeDay: Math.min(28, Math.max(1, Number(document.getElementById('eci-pl-day').value) || 1)),
         categoryId: document.getElementById('eci-pl-cat').value,
+        warrantyUntil: document.getElementById('eci-pl-warranty')?.value || '',
         autoCharge: document.getElementById('eci-pl-autocharge').checked
       });
       if (pendingPlanFromCaptureId) {
