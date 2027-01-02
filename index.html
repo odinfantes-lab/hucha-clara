@@ -5119,11 +5119,87 @@
       } else {
         state.transactions.unshift(obj);
       }
+      const isNewSavingAporte = idx < 0 && obj.type === 'ahorro' && obj.saveDir !== 'retiro';
       const budgetUpdated = state.settings.autoBudgetFromPayroll ? syncMonthlyBudgetFromPayroll() : false;
       closeModal('modal-tx');
       const baseMsg = idx >= 0 ? 'Movimiento actualizado' : 'Movimiento guardado';
       saveState(budgetUpdated ? `${baseMsg} · Presupuesto al 60% (${fmtMoney(state.settings.monthlyBudget)})` : baseMsg);
+      if (isNewSavingAporte) launchCelebrationFireworks();
     });
+
+    function launchCelebrationFireworks() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            const t0 = ctx.currentTime + i * 0.08;
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.26);
+          });
+          setTimeout(() => { try { ctx.close(); } catch (_) { } }, 1000);
+        }
+      } catch (_) { }
+
+      const cvs = document.createElement('canvas');
+      cvs.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+      cvs.width = window.innerWidth;
+      cvs.height = window.innerHeight;
+      document.body.appendChild(cvs);
+      const c2d = cvs.getContext('2d');
+      const palette = ['#10B981', '#2DD4BF', '#F5C451', '#3B5BDB', '#FB7185', '#38BDF8'];
+      const particles = [];
+      const burst = (cx, cy, count = 34) => {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const spd = 2.2 + Math.random() * 4.8;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            alpha: 1,
+            size: 2.2 + Math.random() * 2.5,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      };
+      burst(cvs.width * 0.5, cvs.height * 0.35, 42);
+      setTimeout(() => burst(cvs.width * 0.28, cvs.height * 0.28, 30), 220);
+      setTimeout(() => burst(cvs.width * 0.72, cvs.height * 0.30, 30), 420);
+
+      let frame = 0;
+      const tick = () => {
+        frame++;
+        c2d.clearRect(0, 0, cvs.width, cvs.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.11;
+          p.vx *= 0.985;
+          p.alpha -= 0.016;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          c2d.globalAlpha = p.alpha;
+          c2d.fillStyle = p.color;
+          c2d.beginPath();
+          c2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          c2d.fill();
+        }
+        c2d.globalAlpha = 1;
+        if (particles.length && frame < 140) requestAnimationFrame(tick);
+        else cvs.remove();
+      };
+      requestAnimationFrame(tick);
+    }
     document.getElementById('btn-tx-del').addEventListener('click', () => {
       const id = document.getElementById('tx-id').value;
       const idx = state.transactions.findIndex(t => t.id === id);
